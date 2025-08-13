@@ -1,0 +1,3352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAA - Comunicação Alternativa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: scale(1.05);
+        }
+        .selected {
+            animation: pulse 0.5s ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .message-appear {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .draggable-letter {
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        .draggable-letter:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+        .draggable-letter.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+        .drop-zone {
+            transition: all 0.2s ease;
+        }
+        .drop-zone.drag-over {
+            background-color: #e0f2fe;
+            border-color: #0284c7;
+            transform: scale(1.02);
+        }
+        .formed-letter {
+            animation: letterDrop 0.3s ease-out;
+        }
+        @keyframes letterDrop {
+            from { transform: translateY(-20px) scale(1.2); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .keyboard-letter {
+            border: 3px solid;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-weight: bold;
+            font-size: 28px;
+            cursor: grab;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            user-select: none;
+            min-width: 60px;
+            min-height: 60px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .keyboard-letter:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .keyboard-letter:active {
+            transform: translateY(1px) scale(0.95);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .keyboard-letter.dragging {
+            opacity: 0.7;
+            transform: rotate(5deg) scale(1.1);
+            z-index: 1000;
+        }
+        .keyboard-number {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border: 3px solid #6c757d;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-weight: bold;
+            font-size: 24px;
+            cursor: grab;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            user-select: none;
+            min-width: 60px;
+            min-height: 60px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .keyboard-number:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .keyboard-special {
+            background: linear-gradient(145deg, #f0f0f0, #d0d0d0);
+            border: 3px solid #999;
+            border-radius: 12px;
+            padding: 16px 24px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            user-select: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .keyboard-special:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .keyboard-space {
+            min-width: 200px;
+            padding: 16px 40px;
+        }
+        .keyboard-letter.pressed, .keyboard-number.pressed, .keyboard-special.pressed {
+            animation: keyPress 0.2s ease;
+        }
+        @keyframes keyPress {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Estilos para os jogos */
+        .game-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .game-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .game-option:hover {
+            transform: scale(1.05);
+        }
+        .game-option.correct {
+            animation: correctAnswer 0.6s ease;
+        }
+        .game-option.wrong {
+            animation: wrongAnswer 0.6s ease;
+        }
+        @keyframes correctAnswer {
+            0% { background-color: #10b981; transform: scale(1); }
+            50% { background-color: #059669; transform: scale(1.1); }
+            100% { background-color: #10b981; transform: scale(1); }
+        }
+        @keyframes wrongAnswer {
+            0% { background-color: #ef4444; transform: scale(1); }
+            25% { background-color: #dc2626; transform: translateX(-5px); }
+            50% { background-color: #ef4444; transform: translateX(5px); }
+            75% { background-color: #dc2626; transform: translateX(-5px); }
+            100% { background-color: #ef4444; transform: scale(1); }
+        }
+        .star {
+            animation: starTwinkle 1s ease-in-out infinite alternate;
+        }
+        @keyframes starTwinkle {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.2) rotate(10deg); }
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        .level-badge {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            border: 3px solid #f59e0b;
+            animation: levelPulse 2s ease-in-out infinite;
+        }
+        @keyframes levelPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .word-blink {
+            animation: wordBlink 1.5s ease-in-out;
+        }
+        @keyframes wordBlink {
+            0% { background-color: #ddd6fe; transform: scale(1); }
+            25% { background-color: #10b981; transform: scale(1.1); color: white; }
+            50% { background-color: #059669; transform: scale(1.15); color: white; }
+            75% { background-color: #10b981; transform: scale(1.1); color: white; }
+            100% { background-color: #ddd6fe; transform: scale(1); }
+        }
+        
+        /* Estilos do Quebra-Cabeça */
+        .puzzle-image {
+            transition: all 0.5s ease;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .puzzle-image.blurred {
+            filter: blur(8px) brightness(0.5);
+            transform: scale(0.85);
+        }
+        .puzzle-image.partially-revealed {
+            filter: blur(4px) brightness(0.75);
+            transform: scale(0.92);
+        }
+        .puzzle-image.revealed {
+            filter: blur(0px) brightness(1);
+            transform: scale(1);
+        }
+        .puzzle-letter {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .puzzle-letter:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .puzzle-letter.correct {
+            animation: letterReveal 0.6s ease;
+            background: linear-gradient(145deg, #10b981, #059669) !important;
+            color: white !important;
+            border-color: #047857 !important;
+        }
+        .puzzle-letter.wrong {
+            animation: letterShake 0.6s ease;
+        }
+        @keyframes letterReveal {
+            0% { transform: scale(1) rotateY(0deg); }
+            50% { transform: scale(1.2) rotateY(180deg); background-color: #fbbf24; }
+            100% { transform: scale(1) rotateY(360deg); }
+        }
+        @keyframes letterShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .puzzle-word-slot {
+            min-width: 50px;
+            min-height: 60px;
+            border: 3px dashed #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        .puzzle-word-slot.filled {
+            border-color: #10b981;
+            background: linear-gradient(145deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border-style: solid;
+        }
+        .puzzle-word-slot.wrong {
+            border-color: #ef4444;
+            background: linear-gradient(145deg, #fee2e2, #fecaca);
+            color: #991b1b;
+            animation: slotShake 0.5s ease;
+        }
+        @keyframes slotShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+        .puzzle-hint {
+            background: linear-gradient(145deg, #fef3c7, #fde68a);
+            border: 2px solid #f59e0b;
+            animation: hintPulse 2s ease-in-out infinite;
+        }
+        @keyframes hintPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .puzzle-progress {
+            transition: all 0.5s ease;
+        }
+        .reveal-effect {
+            animation: imageReveal 1s ease-out;
+        }
+        @keyframes imageReveal {
+            0% { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+            50% { opacity: 0.7; transform: scale(1.1) rotate(5deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        
+        /* Estilos da Pescaria Alfabética */
+        .fishing-lake {
+            background: linear-gradient(180deg, #87CEEB 0%, #4682B4 50%, #1e3a8a 100%);
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M2 2 L30 30 M2 30 L30 2" stroke="brown" stroke-width="3"/><circle cx="30" cy="2" r="2" fill="silver"/></svg>'), auto;
+        }
+        .fishing-rod {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 48px;
+            z-index: 10;
+            transform: rotate(45deg);
+            animation: rodSway 3s ease-in-out infinite;
+        }
+        @keyframes rodSway {
+            0%, 100% { transform: rotate(45deg); }
+            50% { transform: rotate(50deg); }
+        }
+        .fish {
+            position: absolute;
+            font-size: 48px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 5;
+            user-select: none;
+        }
+        .fish:hover {
+            transform: scale(1.2);
+            filter: brightness(1.2);
+        }
+        .fish.swimming {
+            animation: swim 8s linear infinite;
+        }
+        .fish.swimming-reverse {
+            animation: swimReverse 10s linear infinite;
+            transform: scaleX(-1);
+        }
+        .fish.swimming-vertical {
+            animation: swimVertical 6s linear infinite;
+        }
+        .fish.caught {
+            animation: fishCaught 1s ease-out forwards;
+            z-index: 20;
+        }
+        @keyframes swim {
+            0% { left: -100px; }
+            100% { left: calc(100% + 100px); }
+        }
+        @keyframes swimReverse {
+            0% { right: -100px; }
+            100% { right: calc(100% + 100px); }
+        }
+        @keyframes swimVertical {
+            0% { top: 20%; left: 10%; }
+            25% { top: 80%; left: 30%; }
+            50% { top: 30%; left: 70%; }
+            75% { top: 70%; left: 90%; }
+            100% { top: 20%; left: 10%; }
+        }
+        @keyframes fishCaught {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.5) rotate(180deg) translateY(-50px); }
+            100% { transform: scale(2) rotate(360deg) translateY(-100px); opacity: 0; }
+        }
+        .fish-letter {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 3px solid #333;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            color: #333;
+            pointer-events: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .water-ripple {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: ripple 1s ease-out;
+            pointer-events: none;
+        }
+        @keyframes ripple {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 100px;
+                height: 100px;
+                opacity: 0;
+            }
+        }
+        .fishing-score {
+            background: linear-gradient(145deg, #fef3c7, #fde68a);
+            border: 3px solid #f59e0b;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+        }
+        .caught-fish-display {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 10px 0;
+            border: 3px solid #10b981;
+        }
+        .lake-decorations {
+            position: absolute;
+            pointer-events: none;
+        }
+        .seaweed {
+            position: absolute;
+            bottom: 0;
+            font-size: 24px;
+            animation: seaweedSway 4s ease-in-out infinite;
+        }
+        @keyframes seaweedSway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: bubbleFloat 3s ease-in-out infinite;
+        }
+        @keyframes bubbleFloat {
+            0% { bottom: 0; opacity: 0.7; }
+            100% { bottom: 100%; opacity: 0; }
+        }
+        .fishing-target {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 15px;
+            border: 3px solid #3b82f6;
+            z-index: 15;
+        }
+        .fish-types {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .fish-type {
+            background: #e0f2fe;
+            border: 2px solid #0284c7;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-weight: bold;
+            color: #0c4a6e;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
+        <!-- Cabeçalho -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">💬 CAA Comunicador</h1>
+            <p class="text-lg text-gray-600">Ferramenta de Comunicação Alternativa e Aumentativa</p>
+            <p class="text-sm text-blue-600 font-medium mt-2">NEAPIE - Núcleo Estadual de Apoio Pedagógico à Inclusão Escolar</p>
+        </div>
+
+        <!-- Área de Mensagem -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 min-h-[120px] border-2 border-blue-200">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-700">Minha Mensagem:</h2>
+                <div class="flex gap-2">
+                    <button onclick="toggleMessageKeyboard()" id="keyboardToggleBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        ⌨️ Teclado
+                    </button>
+                    <button onclick="speakMessage()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        🔊 Falar
+                    </button>
+                    <button onclick="clearMessage()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        🗑️ Limpar
+                    </button>
+                </div>
+            </div>
+            <div id="messageArea" class="text-2xl text-gray-800 min-h-[60px] p-4 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 flex flex-wrap gap-2 items-center drop-zone" ondragover="handleMessageDragOver(event)" ondragenter="handleMessageDragEnter(event)" ondragleave="handleMessageDragLeave(event)" ondrop="handleMessageDrop(event)">
+                <span class="text-gray-400 italic">Toque nos cartões ou use o teclado para formar sua mensagem...</span>
+            </div>
+            
+            <!-- Teclado Virtual para Mensagem (inicialmente oculto) -->
+            <div id="messageKeyboard" class="hidden mt-6 bg-gray-50 rounded-xl p-4 border-2 border-gray-200">
+                <h4 class="text-lg font-bold text-gray-700 mb-4 text-center">⌨️ Digite sua mensagem:</h4>
+                
+                <!-- Primeira linha do teclado -->
+                <div class="flex justify-center gap-1 mb-2">
+                    <div class="keyboard-letter bg-red-100 hover:bg-red-200 border-red-300 text-red-800" data-key="Q" onclick="addLetterToMessage('Q')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">Q</div>
+                    <div class="keyboard-letter bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800" data-key="W" onclick="addLetterToMessage('W')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">W</div>
+                    <div class="keyboard-letter bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800" data-key="E" onclick="addLetterToMessage('E')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">E</div>
+                    <div class="keyboard-letter bg-green-100 hover:bg-green-200 border-green-300 text-green-800" data-key="R" onclick="addLetterToMessage('R')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">R</div>
+                    <div class="keyboard-letter bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-800" data-key="T" onclick="addLetterToMessage('T')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">T</div>
+                    <div class="keyboard-letter bg-indigo-100 hover:bg-indigo-200 border-indigo-300 text-indigo-800" data-key="Y" onclick="addLetterToMessage('Y')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">Y</div>
+                    <div class="keyboard-letter bg-purple-100 hover:bg-purple-200 border-purple-300 text-purple-800" data-key="U" onclick="addLetterToMessage('U')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">U</div>
+                    <div class="keyboard-letter bg-pink-100 hover:bg-pink-200 border-pink-300 text-pink-800" data-key="I" onclick="addLetterToMessage('I')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">I</div>
+                    <div class="keyboard-letter bg-red-100 hover:bg-red-200 border-red-300 text-red-800" data-key="O" onclick="addLetterToMessage('O')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">O</div>
+                    <div class="keyboard-letter bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800" data-key="P" onclick="addLetterToMessage('P')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">P</div>
+                </div>
+                
+                <!-- Segunda linha do teclado -->
+                <div class="flex justify-center gap-1 mb-2">
+                    <div class="keyboard-letter bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800" data-key="A" onclick="addLetterToMessage('A')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">A</div>
+                    <div class="keyboard-letter bg-green-100 hover:bg-green-200 border-green-300 text-green-800" data-key="S" onclick="addLetterToMessage('S')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">S</div>
+                    <div class="keyboard-letter bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-800" data-key="D" onclick="addLetterToMessage('D')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">D</div>
+                    <div class="keyboard-letter bg-indigo-100 hover:bg-indigo-200 border-indigo-300 text-indigo-800" data-key="F" onclick="addLetterToMessage('F')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">F</div>
+                    <div class="keyboard-letter bg-purple-100 hover:bg-purple-200 border-purple-300 text-purple-800" data-key="G" onclick="addLetterToMessage('G')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">G</div>
+                    <div class="keyboard-letter bg-pink-100 hover:bg-pink-200 border-pink-300 text-pink-800" data-key="H" onclick="addLetterToMessage('H')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">H</div>
+                    <div class="keyboard-letter bg-red-100 hover:bg-red-200 border-red-300 text-red-800" data-key="J" onclick="addLetterToMessage('J')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">J</div>
+                    <div class="keyboard-letter bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800" data-key="K" onclick="addLetterToMessage('K')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">K</div>
+                    <div class="keyboard-letter bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800" data-key="L" onclick="addLetterToMessage('L')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">L</div>
+                    <div class="keyboard-letter bg-green-100 hover:bg-green-200 border-green-300 text-green-800" data-key="Ç" onclick="addLetterToMessage('Ç')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">Ç</div>
+                </div>
+                
+                <!-- Terceira linha do teclado -->
+                <div class="flex justify-center gap-1 mb-3">
+                    <div class="keyboard-letter bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-800" data-key="Z" onclick="addLetterToMessage('Z')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">Z</div>
+                    <div class="keyboard-letter bg-indigo-100 hover:bg-indigo-200 border-indigo-300 text-indigo-800" data-key="X" onclick="addLetterToMessage('X')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">X</div>
+                    <div class="keyboard-letter bg-purple-100 hover:bg-purple-200 border-purple-300 text-purple-800" data-key="C" onclick="addLetterToMessage('C')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">C</div>
+                    <div class="keyboard-letter bg-pink-100 hover:bg-pink-200 border-pink-300 text-pink-800" data-key="V" onclick="addLetterToMessage('V')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">V</div>
+                    <div class="keyboard-letter bg-red-100 hover:bg-red-200 border-red-300 text-red-800" data-key="B" onclick="addLetterToMessage('B')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">B</div>
+                    <div class="keyboard-letter bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800" data-key="N" onclick="addLetterToMessage('N')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">N</div>
+                    <div class="keyboard-letter bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800" data-key="M" onclick="addLetterToMessage('M')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">M</div>
+                </div>
+                
+                <!-- Linha dos números -->
+                <div class="flex justify-center gap-1 mb-3">
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="1" onclick="addLetterToMessage('1')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">1</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="2" onclick="addLetterToMessage('2')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">2</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="3" onclick="addLetterToMessage('3')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">3</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="4" onclick="addLetterToMessage('4')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">4</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="5" onclick="addLetterToMessage('5')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">5</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="6" onclick="addLetterToMessage('6')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">6</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="7" onclick="addLetterToMessage('7')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">7</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="8" onclick="addLetterToMessage('8')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">8</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="9" onclick="addLetterToMessage('9')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">9</div>
+                    <div class="keyboard-number bg-gray-100 hover:bg-gray-200 border-gray-400 text-gray-800" data-key="0" onclick="addLetterToMessage('0')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">0</div>
+                </div>
+                
+                <!-- Barra de espaço e teclas especiais -->
+                <div class="flex justify-center gap-2">
+                    <div class="keyboard-special bg-red-500 hover:bg-red-600 text-white" onclick="removeLastMessageLetter()">⌫ APAGAR</div>
+                    <div class="keyboard-special keyboard-space bg-blue-500 hover:bg-blue-600 text-white" onclick="addLetterToMessage(' ')" draggable="true" ondragstart="handleMessageSpaceDragStart(event)" ondragend="handleLetterDragEnd(event)">ESPAÇO</div>
+                    <div class="keyboard-special bg-green-500 hover:bg-green-600 text-white" onclick="addLetterToMessage('.')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">.</div>
+                    <div class="keyboard-special bg-green-500 hover:bg-green-600 text-white" onclick="addLetterToMessage(',')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">,</div>
+                    <div class="keyboard-special bg-purple-500 hover:bg-purple-600 text-white" onclick="addLetterToMessage('!')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">!</div>
+                    <div class="keyboard-special bg-purple-500 hover:bg-purple-600 text-white" onclick="addLetterToMessage('?')" draggable="true" ondragstart="handleMessageLetterDragStart(event)" ondragend="handleLetterDragEnd(event)">?</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categorias -->
+        <div class="mb-6">
+            <div class="flex flex-wrap gap-3 justify-center">
+                <button onclick="showCategory('necessidades')" class="category-btn bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    🚨 Necessidades
+                </button>
+                <button onclick="showCategory('sentimentos')" class="category-btn bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    😊 Sentimentos
+                </button>
+                <button onclick="showCategory('atividades')" class="category-btn bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    🎯 Atividades
+                </button>
+                <button onclick="showCategory('pessoas')" class="category-btn bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    👥 Pessoas
+                </button>
+                <button onclick="showCategory('lugares')" class="category-btn bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    📍 Lugares
+                </button>
+                <button onclick="showCategory('tempo')" class="category-btn bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    ⏰ Tempo
+                </button>
+                <button onclick="showCategory('objetos')" class="category-btn bg-teal-500 hover:bg-teal-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    🎒 Objetos
+                </button>
+                <button onclick="showCategory('acoes')" class="category-btn bg-indigo-500 hover:bg-indigo-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    ⚡ Ações
+                </button>
+                <button onclick="showCategory('cores')" class="category-btn bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    🌈 Cores
+                </button>
+                <button onclick="showCategory('numeros')" class="category-btn bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-full font-medium transition-colors">
+                    🔢 Números
+                </button>
+            </div>
+        </div>
+
+        <!-- Cartões de Comunicação -->
+        <div id="cardsContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            <!-- Os cartões serão inseridos aqui dinamicamente -->
+        </div>
+
+        <!-- Jogos Pedagógicos de Alfabetização -->
+        <div class="mt-8 bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl shadow-lg p-6 border-2 border-green-200">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">🎮 Jogos Pedagógicos de Alfabetização</h3>
+            
+            <!-- Seletor de Jogos -->
+            <div class="flex flex-wrap gap-3 justify-center mb-6">
+                <button onclick="showGame('associacao-imagens')" class="game-btn bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    🖼️ Associação de Imagens
+                </button>
+                <button onclick="showGame('complete-palavra')" class="game-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    ✏️ Complete a Palavra
+                </button>
+                <button onclick="showGame('silabas')" class="game-btn bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    🔗 Formar Sílabas
+                </button>
+                <button onclick="showGame('ordenar-alfabeto')" class="game-btn bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    🔤 Ordenar Alfabeto
+                </button>
+                <button onclick="showGame('rimas')" class="game-btn bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    🎵 Encontre a Rima
+                </button>
+                <button onclick="showGame('formar-palavras')" class="game-btn bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    🎯 Formar Palavras
+                </button>
+                <button onclick="showGame('quebra-cabeca')" class="game-btn bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    🧩 Quebra-Cabeça de Palavras
+                </button>
+                <button onclick="showGame('jogo-emocoes')" class="game-btn bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    😊 Jogo das Emoções
+                </button>
+                <button onclick="showGame('pescaria-alfabetica')" class="game-btn bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-full font-medium transition-colors">
+                    🎣 Pescaria Alfabética
+                </button>
+            </div>
+
+            <!-- Área do Jogo -->
+            <div id="gameContainer" class="bg-white rounded-xl p-6 border-2 border-gray-200">
+                <!-- Barra de Progresso e Nível -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="level-badge px-4 py-2 rounded-full text-black font-bold">
+                            <span class="text-2xl">🏆</span> Nível <span id="currentLevel">1</span>
+                        </div>
+                        <div class="flex gap-1" id="starsContainer">
+                            <!-- Estrelas serão adicionadas aqui -->
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-gray-600">Pontuação</div>
+                        <div class="text-2xl font-bold text-blue-600" id="scoreDisplay">0</div>
+                    </div>
+                </div>
+
+                <!-- Barra de Progresso -->
+                <div class="w-full bg-gray-200 rounded-full h-4 mb-6">
+                    <div class="progress-bar bg-gradient-to-r from-green-400 to-blue-500 h-4 rounded-full" id="progressBar" style="width: 0%"></div>
+                </div>
+
+                <!-- Conteúdo do Jogo -->
+                <div id="gameContent">
+                    <div class="text-center py-12">
+                        <div class="text-6xl mb-4">🎮</div>
+                        <h4 class="text-2xl font-bold text-gray-700 mb-4">Escolha um Jogo!</h4>
+                        <p class="text-gray-600">Selecione um dos jogos acima para começar a aprender brincando!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Frases Rápidas -->
+        <div class="mt-8 bg-white rounded-2xl shadow-lg p-6">
+            <h3 class="text-xl font-semibold text-gray-700 mb-4 text-center">⚡ Frases Rápidas</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <button onclick="quickPhrase('Olá! Como você está?')" class="bg-blue-100 hover:bg-blue-200 text-blue-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">👋</span>
+                    <span>Olá! Como você está?</span>
+                </button>
+                <button onclick="quickPhrase('Preciso de ajuda')" class="bg-red-100 hover:bg-red-200 text-red-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">🆘</span>
+                    <span>Preciso de ajuda</span>
+                </button>
+                <button onclick="quickPhrase('Obrigado!')" class="bg-green-100 hover:bg-green-200 text-green-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">🙏</span>
+                    <span>Obrigado!</span>
+                </button>
+                <button onclick="quickPhrase('Não entendi')" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">🤔</span>
+                    <span>Não entendi</span>
+                </button>
+                <button onclick="quickPhrase('Posso ir ao banheiro?')" class="bg-purple-100 hover:bg-purple-200 text-purple-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">🚻</span>
+                    <span>Posso ir ao banheiro?</span>
+                </button>
+                <button onclick="quickPhrase('Estou bem')" class="bg-green-100 hover:bg-green-200 text-green-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">😊</span>
+                    <span>Estou bem</span>
+                </button>
+                <button onclick="quickPhrase('Quero água, por favor')" class="bg-blue-100 hover:bg-blue-200 text-blue-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">💧</span>
+                    <span>Quero água, por favor</span>
+                </button>
+                <button onclick="quickPhrase('Estou com fome')" class="bg-orange-100 hover:bg-orange-200 text-orange-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">🍽️</span>
+                    <span>Estou com fome</span>
+                </button>
+                <button onclick="quickPhrase('Quero brincar')" class="bg-pink-100 hover:bg-pink-200 text-pink-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">🎯</span>
+                    <span>Quero brincar</span>
+                </button>
+                <button onclick="quickPhrase('Estou cansado')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">😴</span>
+                    <span>Estou cansado</span>
+                </button>
+                <button onclick="quickPhrase('Não quero')" class="bg-red-100 hover:bg-red-200 text-red-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">🚫</span>
+                    <span>Não quero</span>
+                </button>
+                <button onclick="quickPhrase('Quero mais')" class="bg-green-100 hover:bg-green-200 text-green-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">➕</span>
+                    <span>Quero mais</span>
+                </button>
+                <button onclick="quickPhrase('Posso sair?')" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">🚪</span>
+                    <span>Posso sair?</span>
+                </button>
+                <button onclick="quickPhrase('Estou feliz!')" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">😄</span>
+                    <span>Estou feliz!</span>
+                </button>
+                <button onclick="quickPhrase('Tchau! Até logo!')" class="bg-purple-100 hover:bg-purple-200 text-purple-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3">
+                    <span class="text-3xl">👋</span>
+                    <span>Tchau! Até logo!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMessage = [];
+        let currentCategory = 'necessidades';
+        let messageText = '';
+        
+        // Variáveis dos jogos
+        let currentGame = null;
+        let gameLevel = 1;
+        let gameScore = 0;
+        let gameProgress = 0;
+        let currentQuestion = 0;
+        let totalQuestions = 5;
+        let gameData = {};
+
+        // Dados dos jogos por nível
+        const gameContent = {
+            'associacao-imagens': {
+                1: [
+                    { image: '🐶', word: 'CACHORRO', options: ['🐱', '🐶', '🐭'], correct: '🐶' },
+                    { image: '🍌', word: 'BANANA', options: ['🍎', '🍌', '🍊'], correct: '🍌' },
+                    { image: '🌙', word: 'LUA', options: ['🌙', '⭐', '🌞'], correct: '🌙' },
+                    { image: '🚌', word: 'ÔNIBUS', options: ['🏫', '🚌', '🏥'], correct: '🚌' },
+                    { image: '✈️', word: 'AVIÃO', options: ['🚌', '✈️', '🚗'], correct: '✈️' }
+                ],
+                2: [
+                    { image: '🐝', word: 'ABELHA', options: ['🦋', '🐝', '🐛'], correct: '🐝' },
+                    { image: '🦏', word: 'RINOCERONTE', options: ['🦏', '🐘', '🦛'], correct: '🦏' },
+                    { image: '🌳', word: 'ÁRVORE', options: ['🌳', '🌿', '🌺'], correct: '🌳' },
+                    { image: '📖', word: 'REVISTA', options: ['📚', '📖', '📝'], correct: '📖' },
+                    { image: '🎁', word: 'PRESENTE', options: ['🎁', '🎈', '🎂'], correct: '🎁' }
+                ],
+                3: [
+                    { image: '🐯', word: 'TIGRE', options: ['🐯', '🐺', '🦁'], correct: '🐯' },
+                    { image: '🦆', word: 'PATO', options: ['🐧', '🦆', '🦢'], correct: '🦆' },
+                    { image: '⚡', word: 'RAIO', options: ['☁️', '🌈', '⚡'], correct: '⚡' },
+                    { image: '🍇', word: 'UVA', options: ['🍌', '🍇', '🍓'], correct: '🍇' },
+                    { image: '⚽', word: 'BOLA', options: ['⚽', '🏀', '🎯'], correct: '⚽' }
+                ]
+            },
+            'complete-palavra': {
+                1: [
+                    { image: '🐶', word: 'C_O', missing: 'Ã', options: ['Ã', 'A', 'O'] },
+                    { image: '🌙', word: 'L_A', missing: 'U', options: ['A', 'E', 'U'] },
+                    { image: '🚌', word: 'ÔN_BUS', missing: 'I', options: ['I', 'E', 'A'] },
+                    { image: '🍌', word: 'BAN_NA', missing: 'A', options: ['A', 'E', 'I'] },
+                    { image: '✈️', word: 'AV_ÃO', missing: 'I', options: ['I', 'O', 'U'] }
+                ],
+                2: [
+                    { image: '🐝', word: 'AB_LHA', missing: 'E', options: ['E', 'I', 'A'] },
+                    { image: '🦏', word: 'RIN_CERONTE', missing: 'O', options: ['O', 'A', 'E'] },
+                    { image: '🌳', word: 'ÁRV_RE', missing: 'O', options: ['A', 'O', 'E'] },
+                    { image: '📖', word: 'REV_STA', missing: 'I', options: ['I', 'E', 'A'] },
+                    { image: '🎁', word: 'PRES_NTE', missing: 'E', options: ['E', 'I', 'A'] }
+                ]
+            },
+            'silabas': {
+                1: [
+                    { image: '🐶', word: 'CÃO', syllables: ['CÃO'], options: ['CÃO', 'CAO', 'ÇÃO', 'SÃO'] },
+                    { image: '🌙', word: 'LUA', syllables: ['LU', 'A'], options: ['LU', 'A', 'LA', 'U'] },
+                    { image: '🍌', word: 'BANANA', syllables: ['BA', 'NA', 'NA'], options: ['BA', 'NA', 'BE', 'NE'] }
+                ],
+                2: [
+                    { image: '🐝', word: 'ABELHA', syllables: ['A', 'BE', 'LHA'], options: ['A', 'BE', 'LHA', 'E', 'BI', 'LHE'] },
+                    { image: '🌳', word: 'ÁRVORE', syllables: ['ÁR', 'VO', 'RE'], options: ['ÁR', 'VO', 'RE', 'AR', 'VE', 'RI'] }
+                ]
+            },
+            'ordenar-alfabeto': {
+                1: [
+                    { letters: ['C', 'A', 'B'], correct: ['A', 'B', 'C'] },
+                    { letters: ['E', 'D', 'F'], correct: ['D', 'E', 'F'] },
+                    { letters: ['H', 'G', 'I'], correct: ['G', 'H', 'I'] },
+                    { letters: ['L', 'J', 'K'], correct: ['J', 'K', 'L'] },
+                    { letters: ['N', 'M', 'O'], correct: ['M', 'N', 'O'] }
+                ],
+                2: [
+                    { letters: ['D', 'A', 'C', 'B'], correct: ['A', 'B', 'C', 'D'] },
+                    { letters: ['G', 'E', 'H', 'F'], correct: ['E', 'F', 'G', 'H'] },
+                    { letters: ['K', 'I', 'L', 'J'], correct: ['I', 'J', 'K', 'L'] },
+                    { letters: ['O', 'M', 'P', 'N'], correct: ['M', 'N', 'O', 'P'] },
+                    { letters: ['S', 'Q', 'T', 'R'], correct: ['Q', 'R', 'S', 'T'] }
+                ],
+                3: [
+                    { letters: ['E', 'A', 'D', 'B', 'C'], correct: ['A', 'B', 'C', 'D', 'E'] },
+                    { letters: ['J', 'F', 'I', 'G', 'H'], correct: ['F', 'G', 'H', 'I', 'J'] },
+                    { letters: ['O', 'K', 'N', 'L', 'M'], correct: ['K', 'L', 'M', 'N', 'O'] },
+                    { letters: ['T', 'P', 'S', 'Q', 'R'], correct: ['P', 'Q', 'R', 'S', 'T'] },
+                    { letters: ['Y', 'U', 'X', 'V', 'W'], correct: ['U', 'V', 'W', 'X', 'Y'] }
+                ]
+            },
+            'rimas': {
+                1: [
+                    { image: '🐶', word: 'CÃO', options: ['PÃO', 'CASA', 'SOL'], correct: 'PÃO' },
+                    { image: '🌙', word: 'LUA', options: ['RUA', 'GATO', 'FLOR'], correct: 'RUA' },
+                    { image: '🍌', word: 'BANANA', options: ['MAÇÃ', 'CABANA', 'BOLA'], correct: 'CABANA' }
+                ]
+            },
+            'formar-palavras': {
+                1: [
+                    { image: '🐶', letters: ['C', 'Ã', 'O'], word: 'CÃO' },
+                    { image: '🌙', letters: ['L', 'U', 'A'], word: 'LUA' },
+                    { image: '🍌', letters: ['B', 'A', 'N', 'A', 'N', 'A'], word: 'BANANA' }
+                ]
+            },
+            'quebra-cabeca': {
+                1: [
+                    { image: '🐶', word: 'CÃO', hint: 'Melhor amigo do homem' },
+                    { image: '🌙', word: 'LUA', hint: 'Brilha no céu durante a noite' },
+                    { image: '🍌', word: 'BANANA', hint: 'Fruta amarela que os macacos adoram' },
+                    { image: '🚌', word: 'ÔNIBUS', hint: 'Transporte público grande' },
+                    { image: '✈️', word: 'AVIÃO', hint: 'Voa alto no céu' }
+                ],
+                2: [
+                    { image: '🐝', word: 'ABELHA', hint: 'Inseto que faz mel' },
+                    { image: '🦏', word: 'RINOCERONTE', hint: 'Animal cinza com chifre no nariz' },
+                    { image: '🌳', word: 'ÁRVORE', hint: 'Planta grande com folhas verdes' },
+                    { image: '📖', word: 'REVISTA', hint: 'Publicação com muitas páginas coloridas' },
+                    { image: '🎁', word: 'PRESENTE', hint: 'Algo que ganhamos no aniversário' }
+                ],
+                3: [
+                    { image: '🐯', word: 'TIGRE', hint: 'Felino listrado da selva' },
+                    { image: '🦆', word: 'PATO', hint: 'Ave que nada na lagoa' },
+                    { image: '⚡', word: 'RAIO', hint: 'Luz que aparece na tempestade' },
+                    { image: '🍇', word: 'UVA', hint: 'Fruta roxa em cachos' },
+                    { image: '⚽', word: 'BOLA', hint: 'Usada para jogar futebol' }
+                ]
+            },
+            'jogo-emocoes': {
+                1: [
+                    { face: '😊', emotion: 'FELIZ', options: ['FELIZ', 'TRISTE', 'BRAVO'], phrase: 'Eu estou feliz', situation: 'quando ganho um presente' },
+                    { face: '😢', emotion: 'TRISTE', options: ['FELIZ', 'TRISTE', 'ASSUSTADO'], phrase: 'Eu estou triste', situation: 'quando perco meu brinquedo' },
+                    { face: '😠', emotion: 'BRAVO', options: ['BRAVO', 'FELIZ', 'CANSADO'], phrase: 'Eu estou bravo', situation: 'quando alguém pega minha comida' },
+                    { face: '😰', emotion: 'ASSUSTADO', options: ['ASSUSTADO', 'FELIZ', 'TRISTE'], phrase: 'Eu estou assustado', situation: 'quando escuto um barulho forte' },
+                    { face: '😴', emotion: 'CANSADO', options: ['CANSADO', 'BRAVO', 'FELIZ'], phrase: 'Eu estou cansado', situation: 'depois de brincar muito' }
+                ],
+                2: [
+                    { face: '🤗', emotion: 'CARINHOSO', options: ['CARINHOSO', 'NERVOSO', 'TRISTE'], phrase: 'Eu estou carinhoso', situation: 'quando abraço minha família' },
+                    { face: '😤', emotion: 'IRRITADO', options: ['IRRITADO', 'FELIZ', 'CALMO'], phrase: 'Eu estou irritado', situation: 'quando não consigo fazer algo' },
+                    { face: '😌', emotion: 'CALMO', options: ['CALMO', 'NERVOSO', 'BRAVO'], phrase: 'Eu estou calmo', situation: 'quando escuto música suave' },
+                    { face: '🤔', emotion: 'PENSATIVO', options: ['PENSATIVO', 'TRISTE', 'FELIZ'], phrase: 'Eu estou pensativo', situation: 'quando preciso resolver um problema' },
+                    { face: '😋', emotion: 'COM FOME', options: ['COM FOME', 'FELIZ', 'CANSADO'], phrase: 'Eu estou com fome', situation: 'na hora do almoço' }
+                ],
+                3: [
+                    { face: '😍', emotion: 'APAIXONADO', options: ['APAIXONADO', 'BRAVO', 'TRISTE'], phrase: 'Eu estou apaixonado', situation: 'pelo meu animal de estimação' },
+                    { face: '🤨', emotion: 'DESCONFIADO', options: ['DESCONFIADO', 'FELIZ', 'CALMO'], phrase: 'Eu estou desconfiado', situation: 'quando algo parece estranho' },
+                    { face: '😎', emotion: 'CONFIANTE', options: ['CONFIANTE', 'NERVOSO', 'TRISTE'], phrase: 'Eu estou confiante', situation: 'quando sei fazer algo bem' },
+                    { face: '🥺', emotion: 'ESPERANÇOSO', options: ['ESPERANÇOSO', 'BRAVO', 'CANSADO'], phrase: 'Eu estou esperançoso', situation: 'que vai dar tudo certo' },
+                    { face: '😬', emotion: 'NERVOSO', options: ['NERVOSO', 'FELIZ', 'CALMO'], phrase: 'Eu estou nervoso', situation: 'antes de uma apresentação' }
+                ]
+            },
+            'pescaria-alfabetica': {
+                1: [
+                    { type: 'letter', target: ['A', 'E'], items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'], instruction: 'Pesque as letras A e E' },
+                    { type: 'letter', target: ['B', 'D', 'F'], items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'], instruction: 'Pesque as letras B, D e F' },
+                    { type: 'letter', target: ['C', 'G', 'I'], items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'], instruction: 'Pesque as letras C, G e I' },
+                    { type: 'letter', target: ['H', 'J', 'L'], items: ['B', 'C', 'D', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q'], instruction: 'Pesque as letras H, J e L' },
+                    { type: 'letter', target: ['K', 'M', 'O'], items: ['C', 'E', 'G', 'I', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U'], instruction: 'Pesque as letras K, M e O' }
+                ],
+                2: [
+                    { type: 'letter', target: ['P', 'R', 'T', 'V'], items: ['A', 'D', 'F', 'H', 'J', 'L', 'N', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X'], instruction: 'Pesque as letras P, R, T e V' },
+                    { type: 'letter', target: ['Q', 'S', 'U', 'W'], items: ['B', 'E', 'G', 'I', 'K', 'M', 'O', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y'], instruction: 'Pesque as letras Q, S, U e W' },
+                    { type: 'letter', target: ['X', 'Y', 'Z'], items: ['C', 'F', 'H', 'J', 'L', 'N', 'P', 'R', 'T', 'V', 'X', 'Y', 'Z', 'A', 'E', 'I'], instruction: 'Pesque as letras X, Y e Z' },
+                    { type: 'letter', target: ['A', 'I', 'O', 'U'], items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U'], instruction: 'Pesque as vogais A, I, O e U' },
+                    { type: 'letter', target: ['B', 'C', 'D', 'F', 'G'], items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'], instruction: 'Pesque as consoantes B, C, D, F e G' }
+                ],
+                3: [
+                    { type: 'letter', target: ['H', 'J', 'K', 'L', 'M', 'N'], items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W'], instruction: 'Pesque as letras H, J, K, L, M e N' },
+                    { type: 'letter', target: ['P', 'Q', 'R', 'S', 'T'], items: ['B', 'D', 'F', 'H', 'J', 'L', 'N', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'A', 'C', 'E', 'G', 'I'], instruction: 'Pesque as letras P, Q, R, S e T' },
+                    { type: 'letter', target: ['U', 'V', 'W', 'X', 'Y', 'Z'], items: ['A', 'C', 'E', 'G', 'I', 'K', 'M', 'O', 'Q', 'S', 'U', 'V', 'W', 'X', 'Y', 'Z', 'B', 'D', 'F', 'H', 'J', 'L', 'N', 'P', 'R', 'T'], instruction: 'Pesque as letras U, V, W, X, Y e Z' },
+                    { type: 'letter', target: ['A', 'E', 'I', 'O', 'U'], items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'], instruction: 'Pesque todas as vogais: A, E, I, O e U' },
+                    { type: 'letter', target: ['Ç'], items: ['A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'], instruction: 'Pesque a letra especial Ç (cê-cedilha)' }
+                ]
+            }
+        };
+
+        const categories = {
+            necessidades: [
+                { emoji: '🚰', text: 'água', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🍎', text: 'comida', color: 'bg-red-100 border-red-300' },
+                { emoji: '🚻', text: 'banheiro', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '💊', text: 'remédio', color: 'bg-green-100 border-green-300' },
+                { emoji: '😴', text: 'descansar', color: 'bg-indigo-100 border-indigo-300' },
+                { emoji: '🆘', text: 'ajuda', color: 'bg-red-100 border-red-300' },
+                { emoji: '🌡️', text: 'frio/calor', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '🤕', text: 'dor', color: 'bg-red-100 border-red-300' },
+                { emoji: '🥛', text: 'leite', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🍞', text: 'pão', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '🧻', text: 'papel higiênico', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '🧼', text: 'lavar mãos', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🦷', text: 'escovar dentes', color: 'bg-green-100 border-green-300' },
+                { emoji: '👕', text: 'trocar roupa', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🌡️', text: 'febre', color: 'bg-red-100 border-red-300' },
+                { emoji: '🤧', text: 'espirrar', color: 'bg-yellow-100 border-yellow-300' }
+            ],
+            sentimentos: [
+                { emoji: '😊', text: 'feliz', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '😢', text: 'triste', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '😠', text: 'bravo', color: 'bg-red-100 border-red-300' },
+                { emoji: '😰', text: 'medo', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🤗', text: 'carinho', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '😴', text: 'cansado', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '🤒', text: 'doente', color: 'bg-green-100 border-green-300' },
+                { emoji: '😍', text: 'gosto', color: 'bg-red-100 border-red-300' },
+                { emoji: '😤', text: 'irritado', color: 'bg-red-100 border-red-300' },
+                { emoji: '😌', text: 'calmo', color: 'bg-green-100 border-green-300' },
+                { emoji: '🤔', text: 'pensando', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '😋', text: 'com fome', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '🥱', text: 'com sono', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '😎', text: 'legal', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '🤪', text: 'engraçado', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '😬', text: 'nervoso', color: 'bg-gray-100 border-gray-300' }
+            ],
+            atividades: [
+                { emoji: '📚', text: 'estudar', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🎮', text: 'brincar', color: 'bg-green-100 border-green-300' },
+                { emoji: '🎨', text: 'desenhar', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🎵', text: 'música', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '📺', text: 'assistir TV', color: 'bg-indigo-100 border-indigo-300' },
+                { emoji: '🏃', text: 'correr', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '🍽️', text: 'comer', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '💤', text: 'dormir', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '⚽', text: 'jogar bola', color: 'bg-green-100 border-green-300' },
+                { emoji: '🚴', text: 'andar de bicicleta', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🏊', text: 'nadar', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '📖', text: 'ler', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '✏️', text: 'escrever', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '🧩', text: 'quebra-cabeça', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '🎭', text: 'teatro', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '🎪', text: 'circo', color: 'bg-red-100 border-red-300' }
+            ],
+            pessoas: [
+                { emoji: '👩‍🏫', text: 'professora', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '👨‍🏫', text: 'professor', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '👨‍👩‍👧‍👦', text: 'família', color: 'bg-green-100 border-green-300' },
+                { emoji: '👫', text: 'amigos', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '👩‍⚕️', text: 'médica', color: 'bg-red-100 border-red-300' },
+                { emoji: '👨‍⚕️', text: 'médico', color: 'bg-red-100 border-red-300' },
+                { emoji: '👶', text: 'bebê', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '👴', text: 'vovô', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '👵', text: 'vovó', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🧑‍🤝‍🧑', text: 'colega', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '👤', text: 'eu', color: 'bg-indigo-100 border-indigo-300' },
+                { emoji: '👩', text: 'mamãe', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '👨', text: 'papai', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '👧', text: 'irmã', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '👦', text: 'irmão', color: 'bg-green-100 border-green-300' },
+                { emoji: '🧑‍🍳', text: 'cozinheiro', color: 'bg-orange-100 border-orange-300' }
+            ],
+            lugares: [
+                { emoji: '🏠', text: 'casa', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🏫', text: 'escola', color: 'bg-green-100 border-green-300' },
+                { emoji: '🏥', text: 'hospital', color: 'bg-red-100 border-red-300' },
+                { emoji: '🏪', text: 'loja', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🏞️', text: 'parque', color: 'bg-green-100 border-green-300' },
+                { emoji: '🚗', text: 'carro', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '🛏️', text: 'quarto', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '🍽️', text: 'cozinha', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '🏖️', text: 'praia', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🏛️', text: 'biblioteca', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🎪', text: 'circo', color: 'bg-red-100 border-red-300' },
+                { emoji: '🏊‍♀️', text: 'piscina', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🚌', text: 'ônibus', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '✈️', text: 'avião', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '🏪', text: 'mercado', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '⛪', text: 'igreja', color: 'bg-brown-100 border-brown-300' }
+            ],
+            tempo: [
+                { emoji: '🌅', text: 'manhã', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '☀️', text: 'tarde', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '🌙', text: 'noite', color: 'bg-indigo-100 border-indigo-300' },
+                { emoji: '📅', text: 'hoje', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '⏰', text: 'agora', color: 'bg-red-100 border-red-300' },
+                { emoji: '⏳', text: 'depois', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🔄', text: 'sempre', color: 'bg-green-100 border-green-300' },
+                { emoji: '❌', text: 'nunca', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '📆', text: 'amanhã', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '⏪', text: 'ontem', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '⏱️', text: 'rápido', color: 'bg-red-100 border-red-300' },
+                { emoji: '🐌', text: 'devagar', color: 'bg-green-100 border-green-300' }
+            ],
+            objetos: [
+                { emoji: '🎒', text: 'mochila', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '✏️', text: 'lápis', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '📚', text: 'livro', color: 'bg-green-100 border-green-300' },
+                { emoji: '🖥️', text: 'computador', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '📱', text: 'celular', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🧸', text: 'ursinho', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '⚽', text: 'bola', color: 'bg-green-100 border-green-300' },
+                { emoji: '🚗', text: 'carrinho', color: 'bg-red-100 border-red-300' },
+                { emoji: '🎨', text: 'tinta', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🧩', text: 'quebra-cabeça', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '🎵', text: 'música', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '📺', text: 'televisão', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🕹️', text: 'videogame', color: 'bg-indigo-100 border-indigo-300' },
+                { emoji: '🪑', text: 'cadeira', color: 'bg-brown-100 border-brown-300' },
+                { emoji: '🚪', text: 'porta', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '🪟', text: 'janela', color: 'bg-blue-100 border-blue-300' }
+            ],
+            acoes: [
+                { emoji: '👋', text: 'acenar', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '👏', text: 'bater palmas', color: 'bg-green-100 border-green-300' },
+                { emoji: '🤝', text: 'cumprimentar', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🏃', text: 'correr', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '🚶', text: 'andar', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🧘', text: 'sentar', color: 'bg-indigo-100 border-indigo-300' },
+                { emoji: '🛌', text: 'deitar', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '🤲', text: 'pegar', color: 'bg-red-100 border-red-300' },
+                { emoji: '👐', text: 'soltar', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '👀', text: 'olhar', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '👂', text: 'escutar', color: 'bg-green-100 border-green-300' },
+                { emoji: '🗣️', text: 'falar', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '🤫', text: 'silêncio', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '✋', text: 'parar', color: 'bg-red-100 border-red-300' },
+                { emoji: '👍', text: 'sim', color: 'bg-green-100 border-green-300' },
+                { emoji: '👎', text: 'não', color: 'bg-red-100 border-red-300' }
+            ],
+            cores: [
+                { emoji: '🔴', text: 'vermelho', color: 'bg-red-100 border-red-300' },
+                { emoji: '🔵', text: 'azul', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '🟢', text: 'verde', color: 'bg-green-100 border-green-300' },
+                { emoji: '🟡', text: 'amarelo', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '🟠', text: 'laranja', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '🟣', text: 'roxo', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '🟤', text: 'marrom', color: 'bg-amber-100 border-amber-300' },
+                { emoji: '⚫', text: 'preto', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '⚪', text: 'branco', color: 'bg-gray-50 border-gray-300' },
+                { emoji: '🩷', text: 'rosa', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '🩵', text: 'azul claro', color: 'bg-sky-100 border-sky-300' },
+                { emoji: '🤍', text: 'cinza', color: 'bg-slate-100 border-slate-300' }
+            ],
+            numeros: [
+                { emoji: '0️⃣', text: 'zero', color: 'bg-gray-100 border-gray-300' },
+                { emoji: '1️⃣', text: 'um', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '2️⃣', text: 'dois', color: 'bg-green-100 border-green-300' },
+                { emoji: '3️⃣', text: 'três', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '4️⃣', text: 'quatro', color: 'bg-orange-100 border-orange-300' },
+                { emoji: '5️⃣', text: 'cinco', color: 'bg-red-100 border-red-300' },
+                { emoji: '6️⃣', text: 'seis', color: 'bg-purple-100 border-purple-300' },
+                { emoji: '7️⃣', text: 'sete', color: 'bg-pink-100 border-pink-300' },
+                { emoji: '8️⃣', text: 'oito', color: 'bg-indigo-100 border-indigo-300' },
+                { emoji: '9️⃣', text: 'nove', color: 'bg-teal-100 border-teal-300' },
+                { emoji: '🔟', text: 'dez', color: 'bg-cyan-100 border-cyan-300' },
+                { emoji: '➕', text: 'mais', color: 'bg-green-100 border-green-300' },
+                { emoji: '➖', text: 'menos', color: 'bg-red-100 border-red-300' },
+                { emoji: '🔢', text: 'muitos', color: 'bg-blue-100 border-blue-300' },
+                { emoji: '1️⃣', text: 'poucos', color: 'bg-yellow-100 border-yellow-300' },
+                { emoji: '❌', text: 'nenhum', color: 'bg-gray-100 border-gray-300' }
+            ]
+        };
+
+        function showCategory(category) {
+            currentCategory = category;
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+
+            // Atualizar botões de categoria
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-white');
+            });
+            event.target.classList.add('ring-4', 'ring-white');
+
+            categories[category].forEach(item => {
+                const card = document.createElement('div');
+                card.className = `${item.color} border-2 rounded-xl p-4 cursor-pointer card-hover text-center transition-all duration-200 hover:shadow-lg`;
+                card.innerHTML = `
+                    <div class="text-4xl mb-2">${item.emoji}</div>
+                    <div class="font-semibold text-gray-700 text-sm">${item.text}</div>
+                `;
+                card.onclick = () => addToMessage(item.emoji, item.text);
+                container.appendChild(card);
+            });
+        }
+
+        function addToMessage(emoji, text) {
+            currentMessage.push({ emoji, text });
+            updateMessageDisplay();
+            
+            // Animação de seleção
+            event.target.classList.add('selected');
+            setTimeout(() => {
+                event.target.classList.remove('selected');
+            }, 500);
+        }
+
+        function updateMessageDisplay() {
+            const messageArea = document.getElementById('messageArea');
+            
+            // Combinar cartões e texto digitado
+            let displayContent = '';
+            
+            if (currentMessage.length === 0 && messageText === '') {
+                displayContent = '<span class="text-gray-400 italic">Toque nos cartões ou use o teclado para formar sua mensagem...</span>';
+            } else {
+                // Mostrar cartões
+                if (currentMessage.length > 0) {
+                    displayContent += currentMessage.map((item, index) => 
+                        `<span class="message-appear bg-white px-3 py-2 rounded-lg border shadow-sm cursor-pointer hover:bg-red-50" onclick="removeFromMessage(${index})">
+                            ${item.emoji} ${item.text}
+                        </span>`
+                    ).join(' ');
+                }
+                
+                // Mostrar texto digitado
+                if (messageText !== '') {
+                    if (currentMessage.length > 0) displayContent += ' ';
+                    displayContent += `<span class="message-appear bg-blue-50 px-3 py-2 rounded-lg border border-blue-300 text-blue-800 font-medium">
+                        ${messageText}
+                    </span>`;
+                }
+            }
+            
+            messageArea.innerHTML = displayContent;
+        }
+
+        function removeFromMessage(index) {
+            currentMessage.splice(index, 1);
+            updateMessageDisplay();
+        }
+
+        function clearMessage() {
+            currentMessage = [];
+            messageText = '';
+            updateMessageDisplay();
+        }
+
+        function speakMessage() {
+            if (currentMessage.length === 0 && messageText === '') {
+                alert('Adicione palavras à sua mensagem primeiro!');
+                return;
+            }
+
+            // Combinar texto dos cartões e texto digitado
+            let fullText = '';
+            if (currentMessage.length > 0) {
+                fullText += currentMessage.map(item => item.text).join(' ');
+            }
+            if (messageText !== '') {
+                if (fullText !== '') fullText += ' ';
+                fullText += messageText;
+            }
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(fullText);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.8;
+                
+                // Garantir voz brasileira
+                const setVoiceAndSpeak = () => {
+                    const voices = speechSynthesis.getVoices();
+                    const brazilianVoice = voices.find(voice => 
+                        voice.lang === 'pt-BR' || 
+                        (voice.lang.includes('pt') && (
+                            voice.name.toLowerCase().includes('brasil') ||
+                            voice.name.toLowerCase().includes('luciana') ||
+                            voice.name.toLowerCase().includes('portuguese')
+                        ))
+                    );
+                    if (brazilianVoice) {
+                        utterance.voice = brazilianVoice;
+                    }
+                    speechSynthesis.speak(utterance);
+                };
+                
+                if (speechSynthesis.getVoices().length === 0) {
+                    speechSynthesis.addEventListener('voiceschanged', setVoiceAndSpeak, { once: true });
+                } else {
+                    setVoiceAndSpeak();
+                }
+            } else {
+                alert(`Sua mensagem: ${fullText}`);
+            }
+        }
+
+        function quickPhrase(phrase) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(phrase);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.8;
+                
+                // Garantir voz brasileira
+                const setVoiceAndSpeak = () => {
+                    const voices = speechSynthesis.getVoices();
+                    const brazilianVoice = voices.find(voice => 
+                        voice.lang === 'pt-BR' || 
+                        (voice.lang.includes('pt') && (
+                            voice.name.toLowerCase().includes('brasil') ||
+                            voice.name.toLowerCase().includes('luciana') ||
+                            voice.name.toLowerCase().includes('portuguese')
+                        ))
+                    );
+                    if (brazilianVoice) {
+                        utterance.voice = brazilianVoice;
+                    }
+                    speechSynthesis.speak(utterance);
+                };
+                
+                if (speechSynthesis.getVoices().length === 0) {
+                    speechSynthesis.addEventListener('voiceschanged', setVoiceAndSpeak, { once: true });
+                } else {
+                    setVoiceAndSpeak();
+                }
+            } else {
+                alert(phrase);
+            }
+        }
+
+        // Funções para o teclado da mensagem
+        function toggleMessageKeyboard() {
+            const keyboard = document.getElementById('messageKeyboard');
+            const toggleBtn = document.getElementById('keyboardToggleBtn');
+            
+            if (keyboard.classList.contains('hidden')) {
+                keyboard.classList.remove('hidden');
+                toggleBtn.innerHTML = '⌨️ Ocultar';
+                toggleBtn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                toggleBtn.classList.add('bg-gray-500', 'hover:bg-gray-600');
+            } else {
+                keyboard.classList.add('hidden');
+                toggleBtn.innerHTML = '⌨️ Teclado';
+                toggleBtn.classList.remove('bg-gray-500', 'hover:bg-gray-600');
+                toggleBtn.classList.add('bg-blue-500', 'hover:bg-blue-600');
+            }
+        }
+
+        function addLetterToMessage(letter) {
+            messageText += letter;
+            updateMessageDisplay();
+            
+            // Som da letra em português brasileiro
+            if (letter !== ' ' && letter.length === 1 && letter.match(/[A-ZÇ]/)) {
+                if ('speechSynthesis' in window) {
+                    // Mapeamento fonético das letras em português
+                    const letterSounds = {
+                        'A': 'ah', 'B': 'bê', 'C': 'cê', 'D': 'dê', 'E': 'eh',
+                        'F': 'éfe', 'G': 'gê', 'H': 'agá', 'I': 'ih', 'J': 'jóta',
+                        'K': 'cá', 'L': 'éle', 'M': 'ême', 'N': 'ene', 'O': 'oh',
+                        'P': 'pê', 'Q': 'quê', 'R': 'érre', 'S': 'ésse', 'T': 'tê',
+                        'U': 'uh', 'V': 'vê', 'W': 'dáblio', 'X': 'xis', 'Y': 'ípsilon',
+                        'Z': 'zê', 'Ç': 'cê cedilha'
+                    };
+                    
+                    const soundToSpeak = letterSounds[letter] || letter;
+                    const utterance = new SpeechSynthesisUtterance(soundToSpeak);
+                    utterance.lang = 'pt-BR';
+                    utterance.rate = 0.8;
+                    utterance.pitch = 1.2;
+                    
+                    // Garantir voz brasileira
+                    const voices = speechSynthesis.getVoices();
+                    const brazilianVoice = voices.find(voice => 
+                        voice.lang === 'pt-BR' || 
+                        (voice.lang.includes('pt') && voice.name.toLowerCase().includes('brasil'))
+                    );
+                    if (brazilianVoice) {
+                        utterance.voice = brazilianVoice;
+                    }
+                    
+                    speechSynthesis.speak(utterance);
+                }
+            }
+            
+            // Animação de tecla pressionada
+            const keyElement = event.target;
+            if (keyElement && (keyElement.classList.contains('keyboard-letter') || keyElement.classList.contains('keyboard-number') || keyElement.classList.contains('keyboard-special'))) {
+                keyElement.classList.add('pressed');
+                setTimeout(() => {
+                    keyElement.classList.remove('pressed');
+                }, 200);
+            }
+        }
+
+        function removeLastMessageLetter() {
+            if (messageText.length > 0) {
+                messageText = messageText.slice(0, -1);
+                updateMessageDisplay();
+            }
+        }
+
+        // Funções de drag and drop para o teclado da mensagem
+        function handleMessageLetterDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('text/plain', e.target.dataset.key);
+            
+            // Tocar som da letra ao começar a arrastar
+            const letter = e.target.dataset.key;
+            if (letter && letter.length === 1) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(letter);
+                    utterance.lang = 'pt-BR';
+                    utterance.rate = 0.8;
+                    utterance.pitch = 1.2;
+                    speechSynthesis.speak(utterance);
+                }
+            }
+        }
+
+        function handleMessageSpaceDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('text/plain', ' ');
+            
+            // Tocar som do espaço
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance('espaço');
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function handleLetterDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedElement = null;
+        }
+
+        // Funções de drag and drop para a área da mensagem
+        function handleMessageDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+        }
+
+        function handleMessageDragEnter(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const messageArea = document.getElementById('messageArea');
+            messageArea.classList.add('drag-over');
+        }
+
+        function handleMessageDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const messageArea = document.getElementById('messageArea');
+            const rect = messageArea.getBoundingClientRect();
+            const x = e.clientX;
+            const y = e.clientY;
+            
+            if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+                messageArea.classList.remove('drag-over');
+            }
+        }
+
+        function handleMessageDrop(e) {
+            e.preventDefault();
+            const messageArea = document.getElementById('messageArea');
+            messageArea.classList.remove('drag-over');
+            
+            const letter = e.dataTransfer.getData('text/plain');
+            if (letter) {
+                addLetterToMessage(letter);
+            }
+        }
+
+        // Funções dos Jogos Pedagógicos
+        function showGame(gameType) {
+            currentGame = gameType;
+            gameLevel = 1;
+            gameScore = 0;
+            currentQuestion = 0;
+            gameProgress = 0;
+            
+            // Atualizar botões de jogo
+            document.querySelectorAll('.game-btn').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-white');
+            });
+            event.target.classList.add('ring-4', 'ring-white');
+            
+            updateGameUI();
+            startGame();
+        }
+
+        function updateGameUI() {
+            document.getElementById('currentLevel').textContent = gameLevel;
+            document.getElementById('scoreDisplay').textContent = gameScore;
+            document.getElementById('progressBar').style.width = gameProgress + '%';
+            
+            // Atualizar estrelas
+            const starsContainer = document.getElementById('starsContainer');
+            starsContainer.innerHTML = '';
+            const stars = Math.floor(gameScore / 100);
+            for (let i = 0; i < Math.min(stars, 5); i++) {
+                const star = document.createElement('span');
+                star.className = 'text-2xl star';
+                star.textContent = '⭐';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function startGame() {
+            if (!currentGame || !gameContent[currentGame] || !gameContent[currentGame][gameLevel]) {
+                showGameMenu();
+                return;
+            }
+            
+            const questions = gameContent[currentGame][gameLevel];
+            if (currentQuestion >= questions.length) {
+                levelComplete();
+                return;
+            }
+            
+            const question = questions[currentQuestion];
+            
+            switch (currentGame) {
+                case 'associacao-imagens':
+                    showAssociacaoImagensGame(question);
+                    break;
+                case 'complete-palavra':
+                    showCompletePalavraGame(question);
+                    break;
+                case 'silabas':
+                    showSilabasGame(question);
+                    break;
+                case 'ordenar-alfabeto':
+                    showOrdenarAlfabetoGame(question);
+                    break;
+                case 'rimas':
+                    showRimasGame(question);
+                    break;
+                case 'formar-palavras':
+                    showFormarPalavrasGame(question);
+                    break;
+                case 'quebra-cabeca':
+                    showQuebraCabecaGame(question);
+                    break;
+                case 'jogo-emocoes':
+                    showJogoEmocoesGame(question);
+                    break;
+                case 'pescaria-alfabetica':
+                    showPescariaAlfabeticaGame(question);
+                    break;
+            }
+        }
+
+        function showAssociacaoImagensGame(question) {
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">🖼️ Encontre a imagem igual!</h4>
+                    <div class="text-8xl mb-4">${question.image}</div>
+                    <div class="text-3xl font-bold text-red-600 mb-6">${question.word}</div>
+                    <div class="text-lg text-gray-600 mb-6">Qual imagem representa a mesma coisa?</div>
+                </div>
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    ${question.options.map(option => `
+                        <button onclick="checkAnswer('${option}', '${question.correct}')" 
+                                class="game-option bg-red-100 hover:bg-red-200 text-red-800 p-6 rounded-xl font-bold text-6xl border-2 border-red-300 transition-all">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showCompletePalavraGame(question) {
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">✏️ Complete a palavra!</h4>
+                    <div class="text-8xl mb-4">${question.image}</div>
+                    <div id="wordDisplay" class="text-4xl font-bold text-purple-600 mb-6 font-mono bg-purple-100 px-6 py-3 rounded-xl border-2 border-purple-300 inline-block">${question.word}</div>
+                </div>
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    ${question.options.map(option => `
+                        <button onclick="checkCompletePalavraAnswer('${option}', '${question.missing}', '${question.word}')" 
+                                class="game-option bg-purple-100 hover:bg-purple-200 text-purple-800 p-6 rounded-xl font-bold text-3xl border-2 border-purple-300 transition-all">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showSilabasGame(question) {
+            // Embaralhar as opções de sílabas
+            const shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+            
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">🔗 Monte a palavra com as sílabas!</h4>
+                    <div class="text-8xl mb-4">${question.image}</div>
+                    <div class="text-3xl font-bold text-green-600 mb-6">${question.word}</div>
+                </div>
+                <div class="mb-6">
+                    <div class="text-lg font-semibold text-gray-600 mb-2">Clique nas sílabas na ordem correta:</div>
+                    <div id="syllableResult" class="min-h-[60px] bg-gray-100 rounded-lg p-4 border-2 border-dashed border-gray-400 flex gap-2 items-center justify-center">
+                        <span class="text-gray-500 italic">Clique nas sílabas...</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-3 max-w-2xl mx-auto">
+                    ${shuffledOptions.map(syllable => `
+                        <button onclick="addSyllable('${syllable}')" 
+                                class="syllable-option bg-green-100 hover:bg-green-200 text-green-800 p-4 rounded-xl font-bold text-xl border-2 border-green-300 transition-all">
+                            ${syllable}
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="text-center mt-6">
+                    <button onclick="checkSyllables()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+                        ✅ Verificar
+                    </button>
+                    <button onclick="clearSyllables()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-bold ml-3">
+                        🗑️ Limpar
+                    </button>
+                </div>
+            `;
+            
+            gameData.selectedSyllables = [];
+            gameData.correctSyllables = question.syllables;
+        }
+
+        function showOrdenarAlfabetoGame(question) {
+            // Embaralhar as letras para exibição
+            const shuffledLetters = [...question.letters].sort(() => Math.random() - 0.5);
+            
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">🔤 Coloque as letras em ordem alfabética!</h4>
+                    <div class="text-lg text-gray-600 mb-6">Clique nas letras na ordem correta do alfabeto</div>
+                </div>
+                <div class="mb-6">
+                    <div class="text-lg font-semibold text-gray-600 mb-2">Sua sequência:</div>
+                    <div id="alphabetResult" class="min-h-[80px] bg-gray-100 rounded-lg p-4 border-2 border-dashed border-gray-400 flex gap-2 items-center justify-center flex-wrap">
+                        <span class="text-gray-500 italic">Clique nas letras em ordem alfabética...</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-${Math.min(shuffledLetters.length, 5)} gap-3 max-w-2xl mx-auto mb-6">
+                    ${shuffledLetters.map(letter => `
+                        <button onclick="addToAlphabetSequence('${letter}')" 
+                                class="alphabet-letter bg-purple-100 hover:bg-purple-200 text-purple-800 p-4 rounded-xl font-bold text-3xl border-2 border-purple-300 transition-all min-h-[80px]">
+                            ${letter}
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="text-center">
+                    <button onclick="checkAlphabetOrder()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+                        ✅ Verificar
+                    </button>
+                    <button onclick="clearAlphabetSequence()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-bold ml-3">
+                        🗑️ Limpar
+                    </button>
+                </div>
+            `;
+            
+            gameData.alphabetSequence = [];
+            gameData.correctAlphabetOrder = question.correct;
+            gameData.availableLetters = [...shuffledLetters];
+        }
+
+        function showRimasGame(question) {
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">🎵 Encontre a palavra que rima!</h4>
+                    <div class="text-8xl mb-4">${question.image}</div>
+                    <div class="text-3xl font-bold text-orange-600 mb-6">${question.word}</div>
+                    <div class="text-lg text-gray-600 mb-6">Qual palavra rima com <strong>${question.word}</strong>?</div>
+                </div>
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    ${question.options.map(option => `
+                        <button onclick="checkRhymeAnswer('${option}', '${question.correct}', '${question.word}')" 
+                                class="game-option bg-orange-100 hover:bg-orange-200 text-orange-800 p-6 rounded-xl font-bold text-xl border-2 border-orange-300 transition-all">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showFormarPalavrasGame(question) {
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">🎯 Forme a palavra!</h4>
+                    <div class="text-8xl mb-4">${question.image}</div>
+                    <div class="text-lg text-gray-600 mb-6">Use as letras para formar a palavra da imagem</div>
+                </div>
+                <div class="mb-6">
+                    <div id="wordResult" class="min-h-[80px] bg-gray-100 rounded-lg p-4 border-2 border-dashed border-gray-400 flex gap-2 items-center justify-center">
+                        <span class="text-gray-500 italic">Arraste as letras aqui...</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-3 max-w-md mx-auto mb-6">
+                    ${question.letters.map(letter => `
+                        <button onclick="addToWord('${letter}')" 
+                                class="word-letter bg-pink-100 hover:bg-pink-200 text-pink-800 p-4 rounded-xl font-bold text-2xl border-2 border-pink-300 transition-all">
+                            ${letter}
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="text-center">
+                    <button onclick="checkFormedWord()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold">
+                        ✅ Verificar
+                    </button>
+                    <button onclick="clearFormedWord()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-bold ml-3">
+                        🗑️ Limpar
+                    </button>
+                </div>
+            `;
+            
+            gameData.formedWord = [];
+            gameData.correctWord = question.word;
+        }
+
+        function checkAnswer(selected, correct) {
+            const isCorrect = selected === correct;
+            
+            // Feedback visual
+            const buttons = document.querySelectorAll('.game-option');
+            const selectedButton = Array.from(buttons).find(btn => btn.textContent.trim() === selected);
+            
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                buttons.forEach(btn => btn.disabled = true);
+                
+                const currentQuestionData = gameContent[currentGame][gameLevel][currentQuestion];
+                let wordToSpeak = currentQuestionData.word;
+                
+                playSuccessSound(wordToSpeak, () => {
+                    // Só avança após o áudio terminar com pausa maior
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 1000);
+                });
+                gameScore += 20;
+            } else {
+                selectedButton.classList.add('wrong');
+                selectedButton.disabled = true;
+                
+                // Verificar se ainda há tentativas disponíveis
+                const remainingButtons = Array.from(buttons).filter(btn => !btn.disabled);
+                
+                if (remainingButtons.length > 1) {
+                    // Ainda há opções, dar segunda chance - NÃO AVANÇA
+                    playErrorSound();
+                } else {
+                    // Última tentativa errada, mostrar resposta correta mas NÃO AVANÇA
+                    buttons.forEach(btn => {
+                        if (btn.textContent.trim() === correct) {
+                            btn.classList.add('correct');
+                        }
+                        btn.disabled = true;
+                    });
+                    
+                    // Mostrar botão para tentar novamente
+                    setTimeout(() => {
+                        showRetryButton();
+                    }, 1500);
+                    
+                    playErrorSound();
+                }
+            }
+            
+            updateGameUI();
+        }
+
+        function checkCompletePalavraAnswer(selected, correct, originalWord) {
+            const isCorrect = selected === correct;
+            
+            // Feedback visual nos botões
+            const buttons = document.querySelectorAll('.game-option');
+            const selectedButton = Array.from(buttons).find(btn => btn.textContent.trim() === selected);
+            
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                buttons.forEach(btn => btn.disabled = true);
+                
+                // Completar a palavra visualmente
+                const wordDisplay = document.getElementById('wordDisplay');
+                const completedWord = originalWord.replace('_', selected);
+                wordDisplay.textContent = completedWord;
+                
+                // Adicionar efeito de piscar
+                wordDisplay.classList.add('word-blink');
+                
+                // Feedback sonoro
+                playSuccessSound(completedWord, () => {
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 1000);
+                });
+                gameScore += 20;
+            } else {
+                selectedButton.classList.add('wrong');
+                selectedButton.disabled = true;
+                
+                // Verificar se ainda há tentativas disponíveis
+                const remainingButtons = Array.from(buttons).filter(btn => !btn.disabled);
+                
+                if (remainingButtons.length > 1) {
+                    // Ainda há opções, dar segunda chance - NÃO AVANÇA
+                    playErrorSound();
+                } else {
+                    // Última tentativa errada, mostrar resposta correta mas NÃO AVANÇA
+                    buttons.forEach(btn => {
+                        if (btn.textContent.trim() === correct) {
+                            btn.classList.add('correct');
+                        }
+                        btn.disabled = true;
+                    });
+                    
+                    // Completar a palavra com a resposta correta
+                    const wordDisplay = document.getElementById('wordDisplay');
+                    const completedWord = originalWord.replace('_', correct);
+                    wordDisplay.textContent = completedWord;
+                    wordDisplay.classList.add('word-blink');
+                    
+                    // Mostrar botão para tentar novamente
+                    setTimeout(() => {
+                        showRetryButton();
+                    }, 1500);
+                    
+                    playErrorSound();
+                }
+            }
+            
+            updateGameUI();
+        }
+
+        function addSyllable(syllable) {
+            gameData.selectedSyllables.push(syllable);
+            updateSyllableDisplay();
+            
+            // Tocar som das sílabas juntas (palavra formada até agora)
+            if ('speechSynthesis' in window) {
+                // Parar qualquer fala anterior
+                speechSynthesis.cancel();
+                
+                // Aguardar um pouco antes de falar
+                setTimeout(() => {
+                    // Juntar as sílabas sem espaços e falar como uma palavra
+                    const wordSoFar = gameData.selectedSyllables.join('');
+                    
+                    // Criar mapeamento fonético para sílabas e palavras
+                    const phoneticMap = {
+                        // Sílabas individuais
+                        'GA': 'gah',
+                        'TO': 'toh', 
+                        'CA': 'cah',
+                        'SA': 'sah',
+                        'MA': 'mah',
+                        'ÇÃ': 'sãn',
+                        'BOR': 'bor',
+                        'BO': 'boh',
+                        'LE': 'leh',
+                        'TA': 'tah',
+                        'E': 'eh',
+                        'FAN': 'fan',
+                        'TE': 'teh',
+                        
+                        // Combinações progressivas
+                        'GATO': 'gah-toh',
+                        'CASA': 'cah-sah', 
+                        'MAÇÃ': 'mah-sãn',
+                        'BORBO': 'bor-boh',
+                        'BORBOLE': 'bor-boh-leh',
+                        'BORBOLETA': 'bor-boh-leh-tah',
+                        'ELE': 'eh-leh',
+                        'ELEFAN': 'eh-leh-fan',
+                        'ELEFANTE': 'eh-leh-fan-teh'
+                    };
+                    
+                    // Usar pronúncia fonética ou palavra original
+                    let textToSpeak = phoneticMap[wordSoFar.toUpperCase()];
+                    
+                    if (!textToSpeak) {
+                        // Se não tem mapeamento, tentar quebrar em sílabas conhecidas
+                        textToSpeak = wordSoFar.toLowerCase();
+                    }
+                    
+                    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                    utterance.lang = 'pt-BR';
+                    utterance.rate = 0.7; // Mais devagar para clareza
+                    utterance.pitch = 1.2;
+                    utterance.volume = 1.0;
+                    
+                    // Aguardar vozes carregarem e selecionar voz brasileira
+                    if (speechSynthesis.getVoices().length === 0) {
+                        speechSynthesis.addEventListener('voiceschanged', function() {
+                            const voices = speechSynthesis.getVoices();
+                            const brazilianVoice = voices.find(voice => 
+                                voice.lang.includes('pt-BR') || 
+                                voice.lang.includes('pt') ||
+                                voice.name.toLowerCase().includes('brasil') ||
+                                voice.name.toLowerCase().includes('portuguese')
+                            );
+                            if (brazilianVoice) {
+                                utterance.voice = brazilianVoice;
+                            }
+                            speechSynthesis.speak(utterance);
+                        }, { once: true });
+                    } else {
+                        const voices = speechSynthesis.getVoices();
+                        const brazilianVoice = voices.find(voice => 
+                            voice.lang.includes('pt-BR') || 
+                            voice.lang.includes('pt') ||
+                            voice.name.toLowerCase().includes('brasil') ||
+                            voice.name.toLowerCase().includes('portuguese')
+                        );
+                        if (brazilianVoice) {
+                            utterance.voice = brazilianVoice;
+                        }
+                        speechSynthesis.speak(utterance);
+                    }
+                }, 200);
+            }
+        }
+
+        function updateSyllableDisplay() {
+            const result = document.getElementById('syllableResult');
+            if (gameData.selectedSyllables.length === 0) {
+                result.innerHTML = '<span class="text-gray-500 italic">Clique nas sílabas...</span>';
+            } else {
+                result.innerHTML = gameData.selectedSyllables.map(syllable => 
+                    `<span class="bg-green-200 px-3 py-2 rounded-lg font-bold text-green-800">${syllable}</span>`
+                ).join('');
+            }
+        }
+
+        function clearSyllables() {
+            gameData.selectedSyllables = [];
+            updateSyllableDisplay();
+        }
+
+        function checkSyllables() {
+            const isCorrect = JSON.stringify(gameData.selectedSyllables) === JSON.stringify(gameData.correctSyllables);
+            
+            if (isCorrect) {
+                const currentQuestionData = gameContent[currentGame][gameLevel][currentQuestion];
+                playSuccessSound(currentQuestionData.word, () => {
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 1000);
+                });
+                gameScore += 30;
+            } else {
+                // Mostrar resposta correta mas NÃO AVANÇA
+                const result = document.getElementById('syllableResult');
+                result.innerHTML = gameData.correctSyllables.map(syllable => 
+                    `<span class="bg-blue-200 px-3 py-2 rounded-lg font-bold text-blue-800">${syllable}</span>`
+                ).join('');
+                
+                // Mostrar botão para tentar novamente
+                setTimeout(() => {
+                    showRetryButton();
+                }, 1500);
+                
+                playErrorSound();
+            }
+            
+            updateGameUI();
+        }
+
+        function addToAlphabetSequence(letter) {
+            // Verificar se a letra ainda está disponível
+            const letterIndex = gameData.availableLetters.indexOf(letter);
+            if (letterIndex === -1) return; // Letra já foi usada
+            
+            // Adicionar à sequência
+            gameData.alphabetSequence.push(letter);
+            
+            // Remover da lista de disponíveis
+            gameData.availableLetters.splice(letterIndex, 1);
+            
+            // Desabilitar o botão
+            const buttons = document.querySelectorAll('.alphabet-letter');
+            buttons.forEach(btn => {
+                if (btn.textContent.trim() === letter) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                    btn.classList.remove('hover:bg-purple-200');
+                }
+            });
+            
+            updateAlphabetDisplay();
+            
+            // Tocar som da letra
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(letter);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.8;
+                utterance.pitch = 1.2;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function updateAlphabetDisplay() {
+            const result = document.getElementById('alphabetResult');
+            if (gameData.alphabetSequence.length === 0) {
+                result.innerHTML = '<span class="text-gray-500 italic">Clique nas letras em ordem alfabética...</span>';
+            } else {
+                result.innerHTML = gameData.alphabetSequence.map(letter => 
+                    `<span class="bg-purple-200 px-4 py-3 rounded-lg font-bold text-purple-800 text-2xl">${letter}</span>`
+                ).join('');
+            }
+        }
+
+        function clearAlphabetSequence() {
+            gameData.alphabetSequence = [];
+            gameData.availableLetters = [...gameContent[currentGame][gameLevel][currentQuestion].letters];
+            
+            // Reabilitar todos os botões
+            const buttons = document.querySelectorAll('.alphabet-letter');
+            buttons.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btn.classList.add('hover:bg-purple-200');
+            });
+            
+            updateAlphabetDisplay();
+        }
+
+        function checkAlphabetOrder() {
+            const isCorrect = JSON.stringify(gameData.alphabetSequence) === JSON.stringify(gameData.correctAlphabetOrder);
+            
+            if (isCorrect) {
+                const sequenceWord = gameData.alphabetSequence.join(' ');
+                playSuccessSound(`Muito bem! ${sequenceWord}`, () => {
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 1000);
+                });
+                gameScore += 30;
+            } else {
+                // Mostrar resposta correta mas NÃO AVANÇA
+                const result = document.getElementById('alphabetResult');
+                result.innerHTML = gameData.correctAlphabetOrder.map(letter => 
+                    `<span class="bg-blue-200 px-4 py-3 rounded-lg font-bold text-blue-800 text-2xl">${letter}</span>`
+                ).join('');
+                
+                // Mostrar botão para tentar novamente
+                setTimeout(() => {
+                    showRetryButton();
+                }, 1500);
+                
+                playErrorSound();
+            }
+            
+            updateGameUI();
+        }
+
+        function addToWord(letter) {
+            gameData.formedWord.push(letter);
+            updateWordDisplay();
+        }
+
+        function updateWordDisplay() {
+            const result = document.getElementById('wordResult');
+            if (gameData.formedWord.length === 0) {
+                result.innerHTML = '<span class="text-gray-500 italic">Clique nas letras...</span>';
+            } else {
+                result.innerHTML = gameData.formedWord.map(letter => 
+                    `<span class="bg-pink-200 px-3 py-2 rounded-lg font-bold text-pink-800 text-2xl">${letter}</span>`
+                ).join('');
+            }
+        }
+
+        function clearFormedWord() {
+            gameData.formedWord = [];
+            updateWordDisplay();
+        }
+
+        function checkRhymeAnswer(selected, correct, originalWord) {
+            const isCorrect = selected === correct;
+            
+            // Feedback visual
+            const buttons = document.querySelectorAll('.game-option');
+            const selectedButton = Array.from(buttons).find(btn => btn.textContent.trim() === selected);
+            
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                buttons.forEach(btn => btn.disabled = true);
+                
+                playSuccessSound(`${originalWord} rima com ${correct}`, () => {
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 1000);
+                });
+                gameScore += 20;
+            } else {
+                selectedButton.classList.add('wrong');
+                selectedButton.disabled = true;
+                
+                // Verificar se ainda há tentativas disponíveis
+                const remainingButtons = Array.from(buttons).filter(btn => !btn.disabled);
+                
+                if (remainingButtons.length > 1) {
+                    // Ainda há opções, dar segunda chance - NÃO AVANÇA
+                    playErrorSound();
+                } else {
+                    // Última tentativa errada, mostrar resposta correta mas NÃO AVANÇA
+                    buttons.forEach(btn => {
+                        if (btn.textContent.trim() === correct) {
+                            btn.classList.add('correct');
+                        }
+                        btn.disabled = true;
+                    });
+                    
+                    // Mostrar botão para tentar novamente
+                    setTimeout(() => {
+                        showRetryButton();
+                    }, 1500);
+                    
+                    playErrorSound();
+                }
+            }
+            
+            updateGameUI();
+        }
+
+        function checkFormedWord() {
+            const formedWordStr = gameData.formedWord.join('');
+            const isCorrect = formedWordStr === gameData.correctWord;
+            
+            if (isCorrect) {
+                playSuccessSound(gameData.correctWord, () => {
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 1000);
+                });
+                gameScore += 50;
+            } else {
+                // Mostrar resposta correta mas NÃO AVANÇA
+                const result = document.getElementById('wordResult');
+                result.innerHTML = gameData.correctWord.split('').map(letter => 
+                    `<span class="bg-blue-200 px-3 py-2 rounded-lg font-bold text-blue-800 text-2xl">${letter}</span>`
+                ).join('');
+                
+                // Mostrar botão para tentar novamente
+                setTimeout(() => {
+                    showRetryButton();
+                }, 1500);
+                
+                playErrorSound();
+            }
+            
+            updateGameUI();
+        }
+
+        function showQuebraCabecaGame(question) {
+            // Embaralhar as letras da palavra
+            const wordLetters = question.word.split('');
+            const extraLetters = ['B', 'F', 'J', 'K', 'Q', 'V', 'W', 'X', 'Y', 'Z'];
+            const shuffledLetters = [...wordLetters];
+            
+            // Adicionar algumas letras extras para aumentar dificuldade
+            const numExtraLetters = Math.min(3, Math.floor(question.word.length / 2));
+            for (let i = 0; i < numExtraLetters; i++) {
+                const randomExtra = extraLetters[Math.floor(Math.random() * extraLetters.length)];
+                if (!shuffledLetters.includes(randomExtra)) {
+                    shuffledLetters.push(randomExtra);
+                }
+            }
+            
+            // Embaralhar todas as letras
+            shuffledLetters.sort(() => Math.random() - 0.5);
+            
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">🧩 Quebra-Cabeça de Palavras</h4>
+                    <div class="puzzle-hint p-4 rounded-xl mb-4 max-w-md mx-auto">
+                        <div class="text-lg font-semibold text-amber-800 mb-2">💡 Dica:</div>
+                        <div class="text-amber-700">${question.hint}</div>
+                    </div>
+                </div>
+                
+                <!-- Imagem que vai sendo revelada -->
+                <div class="text-center mb-8">
+                    <div id="puzzleImage" class="puzzle-image blurred inline-block p-8 bg-gradient-to-br from-blue-100 to-purple-100 border-4 border-gray-300">
+                        <div class="text-8xl">${question.image}</div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="text-sm text-gray-600 mb-2">Progresso da Revelação:</div>
+                        <div class="w-full bg-gray-200 rounded-full h-3 max-w-md mx-auto">
+                            <div id="puzzleProgress" class="puzzle-progress bg-gradient-to-r from-teal-400 to-blue-500 h-3 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Área para formar a palavra -->
+                <div class="mb-8">
+                    <div class="text-lg font-semibold text-gray-600 mb-4 text-center">Monte a palavra:</div>
+                    <div id="puzzleWordSlots" class="flex gap-2 justify-center flex-wrap max-w-2xl mx-auto mb-4">
+                        ${question.word.split('').map((letter, index) => `
+                            <div class="puzzle-word-slot" data-position="${index}" data-letter="${letter}">
+                                <span class="text-gray-400">?</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="text-center text-sm text-gray-500">
+                        Clique nas letras abaixo para formar a palavra
+                    </div>
+                </div>
+                
+                <!-- Letras disponíveis -->
+                <div class="grid grid-cols-4 md:grid-cols-6 gap-3 max-w-2xl mx-auto mb-6">
+                    ${shuffledLetters.map(letter => `
+                        <button onclick="selectPuzzleLetter('${letter}')" 
+                                class="puzzle-letter bg-teal-100 hover:bg-teal-200 text-teal-800 p-4 rounded-xl font-bold text-2xl border-2 border-teal-300 transition-all">
+                            ${letter}
+                        </button>
+                    `).join('')}
+                </div>
+                
+                <!-- Controles -->
+                <div class="text-center">
+                    <button onclick="checkPuzzleWord()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold mr-3">
+                        ✅ Verificar Palavra
+                    </button>
+                    <button onclick="clearPuzzleWord()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-bold mr-3">
+                        🗑️ Limpar
+                    </button>
+                    <button onclick="showPuzzleHint()" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-bold">
+                        💡 Dica Extra
+                    </button>
+                </div>
+            `;
+            
+            // Inicializar dados do jogo
+            gameData.puzzleWord = question.word;
+            gameData.puzzleHint = question.hint;
+            gameData.puzzleImage = question.image;
+            gameData.selectedLetters = [];
+            gameData.correctLetters = 0;
+            gameData.totalLetters = question.word.length;
+            gameData.hintsUsed = 0;
+            
+            updatePuzzleProgress();
+        }
+
+        function selectPuzzleLetter(letter) {
+            // Encontrar próxima posição vazia
+            const slots = document.querySelectorAll('.puzzle-word-slot');
+            let emptySlot = null;
+            
+            for (let slot of slots) {
+                if (!slot.classList.contains('filled')) {
+                    emptySlot = slot;
+                    break;
+                }
+            }
+            
+            if (!emptySlot) {
+                // Todas as posições estão preenchidas
+                playErrorSound();
+                return;
+            }
+            
+            // Preencher o slot
+            emptySlot.textContent = letter;
+            emptySlot.classList.add('filled');
+            emptySlot.dataset.selectedLetter = letter;
+            
+            // Desabilitar apenas UM botão da letra (não todos)
+            const letterButtons = document.querySelectorAll('.puzzle-letter');
+            let buttonDisabled = false;
+            letterButtons.forEach(btn => {
+                if (btn.textContent.trim() === letter && !btn.disabled && !buttonDisabled) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                    btn.classList.remove('hover:bg-teal-200');
+                    buttonDisabled = true; // Desabilita apenas o primeiro encontrado
+                }
+            });
+            
+            // Adicionar à lista de letras selecionadas
+            gameData.selectedLetters.push(letter);
+            
+            // Tocar som da letra
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(letter);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.8;
+                utterance.pitch = 1.2;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function clearPuzzleWord() {
+            // Limpar todos os slots
+            const slots = document.querySelectorAll('.puzzle-word-slot');
+            slots.forEach(slot => {
+                slot.textContent = '?';
+                slot.classList.remove('filled', 'wrong');
+                slot.querySelector('span')?.remove();
+                const span = document.createElement('span');
+                span.className = 'text-gray-400';
+                span.textContent = '?';
+                slot.appendChild(span);
+                delete slot.dataset.selectedLetter;
+            });
+            
+            // Reabilitar todos os botões de letras
+            const letterButtons = document.querySelectorAll('.puzzle-letter');
+            letterButtons.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btn.classList.add('hover:bg-teal-200');
+            });
+            
+            // Limpar dados
+            gameData.selectedLetters = [];
+        }
+
+        function checkPuzzleWord() {
+            const slots = document.querySelectorAll('.puzzle-word-slot');
+            let formedWord = '';
+            let correctPositions = 0;
+            
+            // Verificar cada posição
+            slots.forEach((slot, index) => {
+                const selectedLetter = slot.dataset.selectedLetter || '';
+                const correctLetter = slot.dataset.letter;
+                
+                formedWord += selectedLetter;
+                
+                if (selectedLetter === correctLetter) {
+                    // Posição correta
+                    slot.classList.remove('wrong');
+                    slot.classList.add('filled');
+                    correctPositions++;
+                } else if (selectedLetter) {
+                    // Posição incorreta
+                    slot.classList.add('wrong');
+                    setTimeout(() => {
+                        slot.classList.remove('wrong');
+                    }, 1000);
+                }
+            });
+            
+            // Atualizar progresso da imagem
+            gameData.correctLetters = correctPositions;
+            updatePuzzleProgress();
+            
+            if (formedWord === gameData.puzzleWord) {
+                // Palavra completa e correta!
+                setTimeout(() => {
+                    const puzzleImage = document.getElementById('puzzleImage');
+                    puzzleImage.classList.remove('blurred', 'partially-revealed');
+                    puzzleImage.classList.add('revealed', 'reveal-effect');
+                    
+                    // Marcar todas as letras como corretas
+                    const letterButtons = document.querySelectorAll('.puzzle-letter');
+                    letterButtons.forEach(btn => {
+                        if (gameData.puzzleWord.includes(btn.textContent.trim())) {
+                            btn.classList.add('correct');
+                        }
+                    });
+                    
+                    playSuccessSound(gameData.puzzleWord, () => {
+                        setTimeout(() => {
+                            nextQuestion();
+                        }, 1500);
+                    });
+                    
+                    // Pontuação baseada na eficiência
+                    let points = 50;
+                    if (gameData.hintsUsed === 0) points += 20; // Bônus sem dicas
+                    if (correctPositions === gameData.totalLetters) points += 30; // Bônus palavra perfeita
+                    
+                    gameScore += points;
+                }, 500);
+                
+            } else if (correctPositions > 0) {
+                // Algumas letras corretas, dar feedback positivo
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(`${correctPositions} ${correctPositions === 1 ? 'letra correta' : 'letras corretas'}!`);
+                    utterance.lang = 'pt-BR';
+                    utterance.rate = 1.0;
+                    speechSynthesis.speak(utterance);
+                }
+                
+                gameScore += correctPositions * 5; // 5 pontos por letra correta
+                
+            } else {
+                // Nenhuma letra correta
+                playErrorSound();
+                
+                // Mostrar botão de tentar novamente se muitos erros
+                if (gameData.selectedLetters.length >= gameData.totalLetters * 2) {
+                    setTimeout(() => {
+                        showRetryButton();
+                    }, 1500);
+                }
+            }
+            
+            updateGameUI();
+        }
+
+        function updatePuzzleProgress() {
+            const progressPercent = (gameData.correctLetters / gameData.totalLetters) * 100;
+            const progressBar = document.getElementById('puzzleProgress');
+            const puzzleImage = document.getElementById('puzzleImage');
+            
+            if (progressBar) {
+                progressBar.style.width = progressPercent + '%';
+            }
+            
+            if (puzzleImage) {
+                if (progressPercent === 0) {
+                    puzzleImage.className = 'puzzle-image blurred inline-block p-8 bg-gradient-to-br from-blue-100 to-purple-100 border-4 border-gray-300';
+                } else if (progressPercent < 100) {
+                    puzzleImage.className = 'puzzle-image partially-revealed inline-block p-8 bg-gradient-to-br from-blue-100 to-purple-100 border-4 border-yellow-400';
+                } else {
+                    puzzleImage.className = 'puzzle-image revealed inline-block p-8 bg-gradient-to-br from-green-100 to-blue-100 border-4 border-green-400';
+                }
+            }
+        }
+
+        function showPuzzleHint() {
+            if (gameData.hintsUsed >= 2) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance('Você já usou todas as dicas disponíveis!');
+                    utterance.lang = 'pt-BR';
+                    speechSynthesis.speak(utterance);
+                }
+                return;
+            }
+            
+            gameData.hintsUsed++;
+            
+            // Primeira dica: revelar primeira letra
+            if (gameData.hintsUsed === 1) {
+                const firstSlot = document.querySelector('.puzzle-word-slot[data-position="0"]');
+                const firstLetter = firstSlot.dataset.letter;
+                
+                // Preencher automaticamente a primeira letra
+                firstSlot.textContent = firstLetter;
+                firstSlot.classList.add('filled');
+                firstSlot.dataset.selectedLetter = firstLetter;
+                
+                // Desabilitar o botão correspondente
+                const letterButtons = document.querySelectorAll('.puzzle-letter');
+                letterButtons.forEach(btn => {
+                    if (btn.textContent.trim() === firstLetter && !btn.disabled) {
+                        btn.disabled = true;
+                        btn.classList.add('opacity-50', 'cursor-not-allowed', 'correct');
+                        return;
+                    }
+                });
+                
+                gameData.correctLetters++;
+                updatePuzzleProgress();
+                
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(`A primeira letra é ${firstLetter}`);
+                    utterance.lang = 'pt-BR';
+                    speechSynthesis.speak(utterance);
+                }
+                
+            } else if (gameData.hintsUsed === 2) {
+                // Segunda dica: revelar última letra
+                const lastPosition = gameData.totalLetters - 1;
+                const lastSlot = document.querySelector(`.puzzle-word-slot[data-position="${lastPosition}"]`);
+                const lastLetter = lastSlot.dataset.letter;
+                
+                // Preencher automaticamente a última letra
+                lastSlot.textContent = lastLetter;
+                lastSlot.classList.add('filled');
+                lastSlot.dataset.selectedLetter = lastLetter;
+                
+                // Desabilitar o botão correspondente
+                const letterButtons = document.querySelectorAll('.puzzle-letter');
+                letterButtons.forEach(btn => {
+                    if (btn.textContent.trim() === lastLetter && !btn.disabled) {
+                        btn.disabled = true;
+                        btn.classList.add('opacity-50', 'cursor-not-allowed', 'correct');
+                        return;
+                    }
+                });
+                
+                gameData.correctLetters++;
+                updatePuzzleProgress();
+                
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(`A última letra é ${lastLetter}`);
+                    utterance.lang = 'pt-BR';
+                    speechSynthesis.speak(utterance);
+                }
+            }
+            
+            // Reduzir pontuação por usar dica
+            gameScore = Math.max(0, gameScore - 10);
+            updateGameUI();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            gameProgress = (currentQuestion / totalQuestions) * 100;
+            updateGameUI();
+            startGame();
+        }
+
+        function levelComplete() {
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center py-12">
+                    <div class="text-8xl mb-4">🎉</div>
+                    <h4 class="text-3xl font-bold text-green-600 mb-4">Parabéns!</h4>
+                    <p class="text-xl text-gray-700 mb-6">Você completou o Nível ${gameLevel}!</p>
+                    <div class="text-2xl font-bold text-blue-600 mb-8">Pontuação: ${gameScore}</div>
+                    <div class="flex gap-4 justify-center">
+                        <button onclick="nextLevel()" class="bg-green-500 hover:bg-green-600 text-white px-8 py-4 rounded-lg font-bold text-xl">
+                            🚀 Próximo Nível
+                        </button>
+                        <button onclick="restartLevel()" class="bg-blue-500 hover:bg-blue-600 text-white px-8 py-4 rounded-lg font-bold text-xl">
+                            🔄 Jogar Novamente
+                        </button>
+                        <button onclick="showGameMenu()" class="bg-purple-500 hover:bg-purple-600 text-white px-8 py-4 rounded-lg font-bold text-xl">
+                            🎮 Outros Jogos
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            playVictorySound();
+        }
+
+        function nextLevel() {
+            if (gameContent[currentGame] && gameContent[currentGame][gameLevel + 1]) {
+                gameLevel++;
+                currentQuestion = 0;
+                gameProgress = 0;
+                updateGameUI();
+                startGame();
+            } else {
+                // Jogo completo
+                const gameContentDiv = document.getElementById('gameContent');
+                gameContentDiv.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-8xl mb-4">👑</div>
+                        <h4 class="text-3xl font-bold text-gold-600 mb-4">Você é um Campeão!</h4>
+                        <p class="text-xl text-gray-700 mb-6">Completou todos os níveis deste jogo!</p>
+                        <div class="text-2xl font-bold text-blue-600 mb-8">Pontuação Final: ${gameScore}</div>
+                        <button onclick="showGameMenu()" class="bg-purple-500 hover:bg-purple-600 text-white px-8 py-4 rounded-lg font-bold text-xl">
+                            🎮 Escolher Outro Jogo
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function restartLevel() {
+            currentQuestion = 0;
+            gameProgress = 0;
+            updateGameUI();
+            startGame();
+        }
+
+        function showGameMenu() {
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center py-12">
+                    <div class="text-6xl mb-4">🎮</div>
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">Escolha um Jogo!</h4>
+                    <p class="text-gray-600">Selecione um dos jogos acima para começar a aprender brincando!</p>
+                </div>
+            `;
+            
+            // Limpar seleção de botões
+            document.querySelectorAll('.game-btn').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-white');
+            });
+        }
+
+        function playSuccessSound(word = null, callback = null) {
+            if ('speechSynthesis' in window) {
+                // Parar qualquer áudio anterior
+                speechSynthesis.cancel();
+                
+                const setBrazilianVoice = (utterance) => {
+                    const voices = speechSynthesis.getVoices();
+                    const brazilianVoice = voices.find(voice => 
+                        voice.lang === 'pt-BR' || 
+                        (voice.lang.includes('pt') && (
+                            voice.name.toLowerCase().includes('brasil') ||
+                            voice.name.toLowerCase().includes('luciana') ||
+                            voice.name.toLowerCase().includes('portuguese')
+                        ))
+                    );
+                    if (brazilianVoice) {
+                        utterance.voice = brazilianVoice;
+                    }
+                };
+                
+                if (word) {
+                    // Primeiro fala a palavra
+                    const wordUtterance = new SpeechSynthesisUtterance(word);
+                    wordUtterance.lang = 'pt-BR';
+                    wordUtterance.rate = 0.9;
+                    wordUtterance.pitch = 1.2;
+                    setBrazilianVoice(wordUtterance);
+                    
+                    // Depois fala "Muito bem!" com pausa maior
+                    wordUtterance.onend = function() {
+                        setTimeout(() => {
+                            const praiseUtterance = new SpeechSynthesisUtterance('Muito bem!');
+                            praiseUtterance.lang = 'pt-BR';
+                            praiseUtterance.rate = 1.0;
+                            praiseUtterance.pitch = 1.5;
+                            setBrazilianVoice(praiseUtterance);
+                            
+                            // Aguardar mais tempo após "Muito bem!" antes do callback
+                            praiseUtterance.onend = function() {
+                                setTimeout(() => {
+                                    if (callback) callback();
+                                }, 800); // Pausa extra de 800ms
+                            };
+                            
+                            speechSynthesis.speak(praiseUtterance);
+                        }, 500); // Pausa de 500ms entre palavra e elogio
+                    };
+                    
+                    speechSynthesis.speak(wordUtterance);
+                } else {
+                    const utterance = new SpeechSynthesisUtterance('Muito bem!');
+                    utterance.lang = 'pt-BR';
+                    utterance.rate = 1.0;
+                    utterance.pitch = 1.5;
+                    setBrazilianVoice(utterance);
+                    
+                    utterance.onend = function() {
+                        setTimeout(() => {
+                            if (callback) callback();
+                        }, 800); // Pausa extra após "Muito bem!"
+                    };
+                    
+                    speechSynthesis.speak(utterance);
+                }
+            } else {
+                // Se não tem síntese de voz, simula o tempo do áudio
+                setTimeout(() => {
+                    if (callback) callback();
+                }, word ? 3000 : 2000); // Tempo simulado
+            }
+        }
+
+        function playErrorSound(callback = null) {
+            if ('speechSynthesis' in window) {
+                // Parar qualquer áudio anterior
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance('Tente novamente!');
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                utterance.pitch = 0.8;
+                
+                // Garantir voz brasileira
+                const voices = speechSynthesis.getVoices();
+                const brazilianVoice = voices.find(voice => 
+                    voice.lang === 'pt-BR' || 
+                    (voice.lang.includes('pt') && (
+                        voice.name.toLowerCase().includes('brasil') ||
+                        voice.name.toLowerCase().includes('luciana') ||
+                        voice.name.toLowerCase().includes('portuguese')
+                    ))
+                );
+                if (brazilianVoice) {
+                    utterance.voice = brazilianVoice;
+                }
+                
+                utterance.onend = function() {
+                    setTimeout(() => {
+                        if (callback) callback();
+                    }, 500); // Pausa extra após erro
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                // Se não tem síntese de voz, simula o tempo do áudio
+                setTimeout(() => {
+                    if (callback) callback();
+                }, 2000); // Tempo simulado
+            }
+        }
+
+        function playVictorySound() {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance('Parabéns! Você conseguiu!');
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.3;
+                
+                // Garantir voz brasileira
+                const voices = speechSynthesis.getVoices();
+                const brazilianVoice = voices.find(voice => 
+                    voice.lang === 'pt-BR' || 
+                    (voice.lang.includes('pt') && (
+                        voice.name.toLowerCase().includes('brasil') ||
+                        voice.name.toLowerCase().includes('luciana') ||
+                        voice.name.toLowerCase().includes('portuguese')
+                    ))
+                );
+                if (brazilianVoice) {
+                    utterance.voice = brazilianVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Função para mostrar botão de tentar novamente
+        function showRetryButton() {
+            const gameContent = document.getElementById('gameContent');
+            const retryButtonHtml = `
+                <div class="text-center mt-6">
+                    <button onclick="retryCurrentQuestion()" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-lg font-bold text-xl animate-pulse">
+                        🔄 Tentar Novamente
+                    </button>
+                </div>
+            `;
+            gameContent.innerHTML += retryButtonHtml;
+        }
+
+        // Função para reiniciar a pergunta atual
+        function retryCurrentQuestion() {
+            startGame(); // Reinicia a pergunta atual sem avançar
+        }
+
+        function showJogoEmocoesGame(question) {
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">😊 Como você se sente?</h4>
+                    <div class="bg-gradient-to-br from-yellow-100 to-orange-100 rounded-2xl p-8 border-4 border-yellow-300 inline-block mb-6">
+                        <div class="text-9xl mb-4">${question.face}</div>
+                        <div class="text-lg text-gray-600 italic">${question.situation}</div>
+                    </div>
+                </div>
+                
+                <!-- Área para mostrar a frase formada -->
+                <div class="mb-8">
+                    <div class="bg-indigo-50 rounded-xl p-6 border-2 border-indigo-200 max-w-2xl mx-auto">
+                        <div class="text-lg font-semibold text-indigo-700 mb-3 text-center">Monte a frase:</div>
+                        <div id="emotionPhrase" class="min-h-[60px] bg-white rounded-lg p-4 border-2 border-dashed border-indigo-300 flex gap-2 items-center justify-center flex-wrap">
+                            <span class="bg-indigo-100 px-4 py-2 rounded-lg font-bold text-indigo-800 text-xl">Eu estou</span>
+                            <span id="emotionSlot" class="bg-gray-100 px-4 py-2 rounded-lg border-2 border-dashed border-gray-400 text-gray-500 text-xl min-w-[120px] text-center">?</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Opções de emoções -->
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto mb-8">
+                    ${question.options.map(option => `
+                        <button onclick="selectEmotion('${option}', '${question.emotion}', '${question.phrase}')" 
+                                class="emotion-option bg-indigo-100 hover:bg-indigo-200 text-indigo-800 p-6 rounded-xl font-bold text-lg border-2 border-indigo-300 transition-all">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+                
+                <!-- Botão para adicionar frase ao CAA -->
+                <div class="text-center">
+                    <button id="addToCAABtn" onclick="addEmotionPhraseToCAA()" 
+                            class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-bold opacity-50 cursor-not-allowed" 
+                            disabled>
+                        💬 Adicionar às Frases Rápidas
+                    </button>
+                </div>
+            `;
+            
+            // Inicializar dados do jogo
+            gameData.currentEmotion = question;
+            gameData.selectedEmotion = null;
+            gameData.correctPhrase = question.phrase;
+        }
+
+        function selectEmotion(selected, correct, correctPhrase) {
+            const isCorrect = selected === correct;
+            
+            // Atualizar a frase
+            const emotionSlot = document.getElementById('emotionSlot');
+            emotionSlot.textContent = selected.toLowerCase();
+            emotionSlot.classList.remove('bg-gray-100', 'border-gray-400', 'text-gray-500');
+            
+            // Feedback visual nos botões
+            const buttons = document.querySelectorAll('.emotion-option');
+            const selectedButton = Array.from(buttons).find(btn => btn.textContent.trim() === selected);
+            
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                emotionSlot.classList.add('bg-green-100', 'border-green-400', 'text-green-800');
+                buttons.forEach(btn => btn.disabled = true);
+                
+                // Habilitar botão de adicionar ao CAA
+                const addBtn = document.getElementById('addToCAABtn');
+                addBtn.disabled = false;
+                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                addBtn.classList.add('animate-pulse');
+                
+                // Armazenar dados para CAA
+                gameData.selectedEmotion = selected;
+                gameData.completedPhrase = `Eu estou ${selected.toLowerCase()}`;
+                
+                // Feedback sonoro com a frase completa
+                playSuccessSound(correctPhrase, () => {
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 2000); // Mais tempo para permitir adicionar ao CAA
+                });
+                
+                gameScore += 25;
+            } else {
+                selectedButton.classList.add('wrong');
+                emotionSlot.classList.add('bg-red-100', 'border-red-400', 'text-red-800');
+                selectedButton.disabled = true;
+                
+                // Verificar se ainda há tentativas disponíveis
+                const remainingButtons = Array.from(buttons).filter(btn => !btn.disabled);
+                
+                if (remainingButtons.length > 1) {
+                    // Ainda há opções, dar segunda chance
+                    playErrorSound();
+                    
+                    // Resetar o slot após um tempo
+                    setTimeout(() => {
+                        emotionSlot.textContent = '?';
+                        emotionSlot.classList.remove('bg-red-100', 'border-red-400', 'text-red-800');
+                        emotionSlot.classList.add('bg-gray-100', 'border-gray-400', 'text-gray-500');
+                    }, 1500);
+                } else {
+                    // Última tentativa errada, mostrar resposta correta
+                    buttons.forEach(btn => {
+                        if (btn.textContent.trim() === correct) {
+                            btn.classList.add('correct');
+                        }
+                        btn.disabled = true;
+                    });
+                    
+                    // Mostrar resposta correta no slot
+                    setTimeout(() => {
+                        emotionSlot.textContent = correct.toLowerCase();
+                        emotionSlot.classList.remove('bg-red-100', 'border-red-400', 'text-red-800');
+                        emotionSlot.classList.add('bg-blue-100', 'border-blue-400', 'text-blue-800');
+                        
+                        // Habilitar botão de adicionar ao CAA mesmo com erro
+                        const addBtn = document.getElementById('addToCAABtn');
+                        addBtn.disabled = false;
+                        addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        
+                        gameData.completedPhrase = correctPhrase;
+                    }, 1000);
+                    
+                    // Mostrar botão para tentar novamente
+                    setTimeout(() => {
+                        showRetryButton();
+                    }, 2000);
+                    
+                    playErrorSound();
+                }
+            }
+            
+            updateGameUI();
+        }
+
+        function addEmotionPhraseToCAA() {
+            if (!gameData.completedPhrase) return;
+            
+            // Adicionar a frase às frases rápidas
+            const quickPhrasesContainer = document.querySelector('.grid.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-3.gap-3');
+            
+            // Verificar se a frase já existe
+            const existingPhrases = Array.from(quickPhrasesContainer.children);
+            const phraseExists = existingPhrases.some(btn => 
+                btn.textContent.includes(gameData.completedPhrase)
+            );
+            
+            if (!phraseExists) {
+                // Criar novo botão de frase rápida
+                const newPhraseBtn = document.createElement('button');
+                newPhraseBtn.onclick = () => quickPhrase(gameData.completedPhrase);
+                newPhraseBtn.className = 'bg-indigo-100 hover:bg-indigo-200 text-indigo-800 p-4 rounded-lg font-medium transition-colors text-left flex items-center gap-3';
+                
+                // Escolher emoji baseado na emoção
+                const emotionEmojis = {
+                    'FELIZ': '😊', 'TRISTE': '😢', 'BRAVO': '😠', 'ASSUSTADO': '😰', 'CANSADO': '😴',
+                    'CARINHOSO': '🤗', 'IRRITADO': '😤', 'CALMO': '😌', 'PENSATIVO': '🤔', 'COM FOME': '😋',
+                    'APAIXONADO': '😍', 'DESCONFIADO': '🤨', 'CONFIANTE': '😎', 'ESPERANÇOSO': '🥺', 'NERVOSO': '😬'
+                };
+                
+                const emoji = emotionEmojis[gameData.selectedEmotion] || gameData.currentEmotion.face;
+                
+                newPhraseBtn.innerHTML = `
+                    <span class="text-3xl">${emoji}</span>
+                    <span>${gameData.completedPhrase}</span>
+                `;
+                
+                // Adicionar no início da lista
+                quickPhrasesContainer.insertBefore(newPhraseBtn, quickPhrasesContainer.firstChild);
+                
+                // Feedback visual
+                const addBtn = document.getElementById('addToCAABtn');
+                addBtn.textContent = '✅ Adicionado!';
+                addBtn.classList.remove('bg-green-500', 'hover:bg-green-600', 'animate-pulse');
+                addBtn.classList.add('bg-green-600');
+                addBtn.disabled = true;
+                
+                // Feedback sonoro
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance('Frase adicionada às suas frases rápidas!');
+                    utterance.lang = 'pt-BR';
+                    utterance.rate = 1.0;
+                    speechSynthesis.speak(utterance);
+                }
+                
+                // Destacar a nova frase por alguns segundos
+                newPhraseBtn.classList.add('ring-4', 'ring-green-400', 'animate-pulse');
+                setTimeout(() => {
+                    newPhraseBtn.classList.remove('ring-4', 'ring-green-400', 'animate-pulse');
+                }, 3000);
+                
+            } else {
+                // Frase já existe
+                const addBtn = document.getElementById('addToCAABtn');
+                addBtn.textContent = 'Já existe!';
+                addBtn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                addBtn.classList.add('bg-yellow-500');
+                
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance('Esta frase já está nas suas frases rápidas!');
+                    utterance.lang = 'pt-BR';
+                    utterance.rate = 1.0;
+                    speechSynthesis.speak(utterance);
+                }
+            }
+        }
+
+        function showPescariaAlfabeticaGame(question) {
+            const gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div class="text-center mb-6">
+                    <h4 class="text-2xl font-bold text-gray-700 mb-4">🎣 Pescaria Alfabética</h4>
+                    <div class="fishing-target">
+                        <div class="text-lg font-bold text-blue-800 mb-2">🎯 Pesque TODAS as letras abaixo:</div>
+                        <div class="text-blue-700 text-lg font-semibold mb-4">Nível ${gameLevel} - Clique nos peixes para pescá-los!</div>
+                    </div>
+                    
+                    <!-- Letras do Nível Atual -->
+                    <div class="bg-white rounded-xl p-4 border-2 border-blue-300 max-w-2xl mx-auto mt-4">
+                        <div class="text-lg font-bold text-blue-800 mb-3 text-center">📚 Letras para pescar:</div>
+                        <div class="flex gap-2 justify-center flex-wrap" id="letterTargets">
+                            ${(Array.isArray(question.target) ? question.target : [question.target]).map(letter => `
+                                <div class="letter-target bg-red-100 border-2 border-red-400 rounded-lg px-4 py-3 font-bold text-red-800 text-2xl" data-letter="${letter}">
+                                    ${letter}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="text-sm text-blue-600 text-center mt-3">
+                            <span id="remainingCount">${Array.isArray(question.target) ? question.target.length : 1}</span> letras restantes para pescar
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Placar da Pescaria -->
+                <div class="fishing-score mb-6 max-w-sm mx-auto">
+                    <div class="text-lg font-bold text-amber-800 mb-2">🏆 Letras pescadas: <span id="fishingScore" class="text-2xl">0</span>/<span id="totalLetters">${Array.isArray(question.target) ? question.target.length : 1}</span></div>
+                </div>
+                
+                <!-- Lago da Pescaria -->
+                <div class="fishing-lake mx-auto mb-6" style="width: 100%; max-width: 800px; height: 400px;" id="fishingLake">
+                    <!-- Vara de Pescar -->
+                    <div class="fishing-rod">🎣</div>
+                    
+                    <!-- Decorações do Lago -->
+                    <div class="lake-decorations">
+                        <div class="seaweed" style="left: 10%; bottom: 0;">🌿</div>
+                        <div class="seaweed" style="left: 30%; bottom: 0;">🌱</div>
+                        <div class="seaweed" style="left: 60%; bottom: 0;">🌿</div>
+                        <div class="seaweed" style="left: 85%; bottom: 0;">🌱</div>
+                    </div>
+                    
+                    <!-- Peixes serão adicionados aqui dinamicamente -->
+                </div>
+                
+                <!-- Controles -->
+                <div class="text-center">
+                    <button onclick="resetFishingGame()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold mr-3">
+                        🔄 Novo Lago
+                    </button>
+                    <button onclick="showFishingHint()" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-bold">
+                        💡 Dica
+                    </button>
+                </div>
+            `;
+            
+            // Inicializar dados do jogo
+            gameData.fishingQuestion = question;
+            gameData.fishingCaught = [];
+            gameData.fishingAttempts = 0;
+            gameData.fishingCorrect = 0;
+            gameData.fishingTargets = Array.isArray(question.target) ? [...question.target] : [question.target]; // Letras que precisam ser pescadas
+            gameData.fishingRemaining = Array.isArray(question.target) ? [...question.target] : [question.target]; // Letras que ainda faltam pescar
+            gameData.fishingItems = [...question.items]; // Todas as letras disponíveis no lago
+            gameData.fishingActive = true;
+            
+            // Criar peixes no lago
+            createFishInLake();
+            
+            // Criar bolhas decorativas
+            createBubbles();
+        }
+
+        function createFishInLake() {
+            const lake = document.getElementById('fishingLake');
+            const items = gameData.fishingItems;
+            
+            // Limpar peixes existentes
+            const existingFish = lake.querySelectorAll('.fish');
+            existingFish.forEach(fish => fish.remove());
+            
+            // Tipos de peixes disponíveis
+            const fishTypes = ['🐟', '🐠', '🐡', '🦈', '🐙', '🦑', '🐋', '🐬'];
+            
+            items.forEach((item, index) => {
+                const fish = document.createElement('div');
+                fish.className = 'fish';
+                fish.dataset.item = item;
+                fish.dataset.fishId = index;
+                
+                // Escolher tipo de peixe aleatório
+                const fishEmoji = fishTypes[Math.floor(Math.random() * fishTypes.length)];
+                fish.innerHTML = `
+                    ${fishEmoji}
+                    <div class="fish-letter">${item}</div>
+                `;
+                
+                // Posição inicial aleatória
+                const startSide = Math.random() > 0.5 ? 'left' : 'right';
+                const swimPattern = Math.floor(Math.random() * 3);
+                
+                if (swimPattern === 0) {
+                    // Nado horizontal da esquerda para direita
+                    fish.classList.add('swimming');
+                    fish.style.top = Math.random() * 60 + 20 + '%';
+                    fish.style.animationDelay = Math.random() * 3 + 's';
+                } else if (swimPattern === 1) {
+                    // Nado horizontal da direita para esquerda
+                    fish.classList.add('swimming-reverse');
+                    fish.style.top = Math.random() * 60 + 20 + '%';
+                    fish.style.animationDelay = Math.random() * 3 + 's';
+                } else {
+                    // Nado em padrão circular/vertical
+                    fish.classList.add('swimming-vertical');
+                    fish.style.animationDelay = Math.random() * 2 + 's';
+                }
+                
+                // Adicionar evento de clique para pescar
+                fish.addEventListener('click', (e) => catchFish(e, item, index));
+                
+                lake.appendChild(fish);
+            });
+        }
+
+        function catchFish(event, item, fishId) {
+            if (!gameData.fishingActive) return;
+            
+            const fish = event.currentTarget;
+            const lake = document.getElementById('fishingLake');
+            
+            // Incrementar tentativas
+            gameData.fishingAttempts++;
+            
+            // Criar efeito de ondulação na água
+            createWaterRipple(event.clientX - lake.getBoundingClientRect().left, 
+                            event.clientY - lake.getBoundingClientRect().top);
+            
+            // Verificar se a letra pescada está na lista de alvos
+            const isCorrect = gameData.fishingRemaining.includes(item);
+            
+            if (isCorrect) {
+                // Peixe correto!
+                gameData.fishingCorrect++;
+                gameData.fishingCaught.push(item);
+                
+                // Remover da lista de letras restantes
+                const index = gameData.fishingRemaining.indexOf(item);
+                if (index > -1) {
+                    gameData.fishingRemaining.splice(index, 1);
+                }
+                
+                // Marcar letra como pescada na interface
+                markLetterAsCaught(item);
+                
+                // Animação de peixe pescado
+                fish.classList.add('caught');
+                fish.style.pointerEvents = 'none';
+                
+                // Som de sucesso com nome da letra
+                playFishingSuccessSound(item);
+                
+                // Remover peixe após animação
+                setTimeout(() => {
+                    fish.remove();
+                    checkFishingCompletion();
+                }, 1000);
+                
+            } else {
+                // Peixe incorreto ou já pescado
+                // Efeito visual de erro
+                fish.style.animation = 'none';
+                fish.style.transform = 'scale(1.2)';
+                fish.style.filter = 'brightness(0.5)';
+                
+                setTimeout(() => {
+                    fish.style.transform = 'scale(1)';
+                    fish.style.filter = 'brightness(1)';
+                    // Restaurar animação
+                    if (fish.classList.contains('swimming')) {
+                        fish.style.animation = 'swim 8s linear infinite';
+                    } else if (fish.classList.contains('swimming-reverse')) {
+                        fish.style.animation = 'swimReverse 10s linear infinite';
+                    } else if (fish.classList.contains('swimming-vertical')) {
+                        fish.style.animation = 'swimVertical 6s linear infinite';
+                    }
+                }, 500);
+                
+                // Verificar se já foi pescada
+                if (gameData.fishingCaught.includes(item)) {
+                    playFishingAlreadyCaughtSound(item);
+                } else {
+                    playFishingErrorSound();
+                }
+            }
+            
+            // Atualizar placar
+            updateFishingScore();
+        }
+
+        function checkFishingAnswer(item) {
+            const question = gameData.fishingQuestion;
+            
+            switch (question.type) {
+                case 'letter':
+                    return item === question.target;
+                    
+                case 'vowel':
+                    return ['A', 'E', 'I', 'O', 'U'].includes(item);
+                    
+                case 'consonant':
+                    return !['A', 'E', 'I', 'O', 'U'].includes(item);
+                    
+                case 'syllable':
+                    return item === question.target;
+                    
+                case 'word-start':
+                    return item.startsWith(question.target.charAt(0));
+                    
+                case 'rhyme':
+                    return item.endsWith(question.target);
+                    
+                case 'family':
+                    return item.startsWith(question.target.charAt(0));
+                    
+                case 'image-word':
+                    return item === question.target;
+                    
+                case 'category':
+                    if (question.target === 'animais') {
+                        return ['🐶', '🐱', '🐭', '🐸', '🦆', '🐔', '🐷', '🐮'].includes(item);
+                    }
+                    return false;
+                    
+                case 'word-length':
+                    return item.length === parseInt(question.target);
+                    
+                case 'first-letter':
+                    return item.charAt(0) === question.target;
+                    
+                default:
+                    return false;
+            }
+        }
+
+        function createWaterRipple(x, y) {
+            const lake = document.getElementById('fishingLake');
+            const ripple = document.createElement('div');
+            ripple.className = 'water-ripple';
+            ripple.style.left = x - 50 + 'px';
+            ripple.style.top = y - 50 + 'px';
+            
+            lake.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 1000);
+        }
+
+
+
+        function markLetterAsCaught(letter) {
+            const letterTargets = document.querySelectorAll('.letter-target');
+            letterTargets.forEach(target => {
+                if (target.dataset.letter === letter) {
+                    target.classList.remove('bg-red-100', 'border-red-400', 'text-red-800');
+                    target.classList.add('bg-green-100', 'border-green-400', 'text-green-800');
+                    target.innerHTML = `✅ ${letter}`;
+                }
+            });
+            
+            // Atualizar contador
+            const remainingCount = document.getElementById('remainingCount');
+            if (remainingCount) {
+                remainingCount.textContent = gameData.fishingRemaining.length;
+            }
+        }
+
+        function updateFishingScore() {
+            const scoreElement = document.getElementById('fishingScore');
+            if (scoreElement) {
+                scoreElement.textContent = gameData.fishingCorrect;
+            }
+        }
+
+        function checkFishingCompletion() {
+            // Verificar se todas as letras foram pescadas
+            const isComplete = gameData.fishingRemaining.length === 0;
+            
+            if (isComplete) {
+                gameData.fishingActive = false;
+                
+                // Calcular pontuação baseada na precisão
+                const accuracy = gameData.fishingAttempts > 0 ? 
+                    (gameData.fishingCorrect / gameData.fishingAttempts) : 1;
+                const points = Math.round(50 * accuracy + gameData.fishingCorrect * 10);
+                gameScore += points;
+                
+                setTimeout(() => {
+                    playFishingVictorySound(() => {
+                        setTimeout(() => {
+                            nextQuestion();
+                        }, 1500);
+                    });
+                }, 1000);
+            }
+        }
+
+        function resetFishingGame() {
+            gameData.fishingCaught = [];
+            gameData.fishingAttempts = 0;
+            gameData.fishingCorrect = 0;
+            gameData.fishingRemaining = [...gameData.fishingTargets];
+            gameData.fishingActive = true;
+            
+            // Resetar interface das letras
+            const letterTargets = document.querySelectorAll('.letter-target');
+            letterTargets.forEach(target => {
+                const letter = target.dataset.letter;
+                target.classList.remove('bg-green-100', 'border-green-400', 'text-green-800');
+                target.classList.add('bg-red-100', 'border-red-400', 'text-red-800');
+                target.innerHTML = letter;
+            });
+            
+            // Atualizar contador
+            const remainingCount = document.getElementById('remainingCount');
+            if (remainingCount) {
+                remainingCount.textContent = gameData.fishingRemaining.length;
+            }
+            
+            // Recriar peixes
+            createFishInLake();
+            updateFishingScore();
+        }
+
+        function showFishingHint() {
+            const question = gameData.fishingQuestion;
+            let hintText = '';
+            
+            switch (question.type) {
+                case 'letter':
+                    hintText = `Procure pelo peixe com a letra ${question.target}. Ela tem formato único!`;
+                    break;
+                case 'vowel':
+                    hintText = 'As vogais são: A, E, I, O, U. Elas fazem o som das palavras!';
+                    break;
+                case 'consonant':
+                    hintText = 'Consoantes são todas as letras que NÃO são vogais (A, E, I, O, U).';
+                    break;
+                case 'syllable':
+                    hintText = `A sílaba ${question.target} tem o som "${question.target.toLowerCase()}".`;
+                    break;
+                case 'image-word':
+                    hintText = `Procure pelo peixe com ${question.word}. Pense no que a imagem representa!`;
+                    break;
+                case 'category':
+                    hintText = 'Animais são seres vivos que se movem e respiram, como cachorros e gatos!';
+                    break;
+                default:
+                    hintText = 'Observe bem os peixes e pense na instrução dada!';
+            }
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(hintText);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.9;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert(hintText);
+            }
+        }
+
+        function createBubbles() {
+            const lake = document.getElementById('fishingLake');
+            
+            // Criar bolhas periodicamente
+            setInterval(() => {
+                if (!gameData.fishingActive) return;
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.style.left = Math.random() * 90 + '%';
+                bubble.style.width = Math.random() * 20 + 10 + 'px';
+                bubble.style.height = bubble.style.width;
+                bubble.style.animationDuration = Math.random() * 2 + 2 + 's';
+                
+                lake.appendChild(bubble);
+                
+                setTimeout(() => {
+                    bubble.remove();
+                }, 4000);
+            }, 2000);
+        }
+
+        function playFishingSuccessSound(item) {
+            if ('speechSynthesis' in window) {
+                // Parar qualquer áudio anterior
+                speechSynthesis.cancel();
+                
+                // Mapeamento fonético das letras em português
+                const letterSounds = {
+                    'A': 'ah', 'B': 'bê', 'C': 'cê', 'D': 'dê', 'E': 'eh',
+                    'F': 'éfe', 'G': 'gê', 'H': 'agá', 'I': 'ih', 'J': 'jóta',
+                    'K': 'cá', 'L': 'éle', 'M': 'ême', 'N': 'ene', 'O': 'oh',
+                    'P': 'pê', 'Q': 'quê', 'R': 'érre', 'S': 'ésse', 'T': 'tê',
+                    'U': 'uh', 'V': 'vê', 'W': 'dáblio', 'X': 'xis', 'Y': 'ípsilon',
+                    'Z': 'zê', 'Ç': 'cê cedilha'
+                };
+                
+                const letterSound = letterSounds[item] || item;
+                const utterance = new SpeechSynthesisUtterance(`Muito bem! Você pescou a letra ${letterSound}!`);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.3;
+                
+                // Garantir voz brasileira
+                const voices = speechSynthesis.getVoices();
+                const brazilianVoice = voices.find(voice => 
+                    voice.lang === 'pt-BR' || 
+                    (voice.lang.includes('pt') && voice.name.toLowerCase().includes('brasil'))
+                );
+                if (brazilianVoice) {
+                    utterance.voice = brazilianVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function playFishingAlreadyCaughtSound(item) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(`Você já pescou a letra ${item}! Procure outra.`);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                utterance.pitch = 0.9;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function playFishingErrorSound() {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance('Ops! Procure pelas letras que estão em vermelho.');
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                utterance.pitch = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function playFishingVictorySound(callback) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance('Parabéns! Você pescou todas as letras! Vamos para o próximo nível!');
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.4;
+                
+                utterance.onend = function() {
+                    if (callback) callback();
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                if (callback) callback();
+            }
+        }
+
+        // Inicializar com a categoria de necessidades
+        showCategory('necessidades');
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96e80afa9162ffb4',t:'MTc1NTA4NjMzMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
